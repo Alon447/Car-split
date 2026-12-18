@@ -3,11 +3,12 @@ import { useTranslation } from "react-i18next";
 import { addDays, isSameDay, startOfDay } from "date-fns";
 import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { ChoiceChip } from "@/components/app/ChoiceChip";
+import { Page } from "@/components/app/Page";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Card, Section } from "@/components/app/Section";
 import { useLang } from "@/i18n/useLang";
 import { useNow } from "@/lib/useNow";
-import { formatDay, formatLongDate, formatWeekdayShort } from "@/lib/time";
+import { formatDay, formatLongDate, formatShortDate } from "@/lib/time";
 import { getCarStatus, startOf } from "@/features/bookings/availability";
 import { BookingRow } from "@/features/bookings/BookingRow";
 import { useBookingsInRange } from "@/features/bookings/queries";
@@ -42,13 +43,17 @@ export function NowPage() {
   const days = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
 
   return (
-    <>
-      <PageHeader title={t("now.greeting", { name: me.name })} />
-      <div className="-mt-2 mb-5 flex min-w-0 flex-wrap items-center gap-x-2 text-body-regular text-text-secondary">
-        {/* Desktop shows the switcher in the sidebar. */}
-        <GroupSwitcher className="lg:hidden" />
-        <span>{formatLongDate(now, locale)}</span>
-      </div>
+    <Page width="wide">
+      <PageHeader
+        title={t("now.greeting", { name: me.name })}
+        subtitle={
+          <>
+            {/* Desktop shows the switcher in the sidebar. */}
+            <GroupSwitcher className="lg:hidden" />
+            <span>{formatLongDate(now, locale)}</span>
+          </>
+        }
+      />
 
       <div className="flex flex-col gap-6">
         {/* Phones: one column. Desktop: cars and your next booking side by side, the week below at full width. */}
@@ -87,7 +92,7 @@ export function NowPage() {
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t("now.thisWeek")}>
               {days.map((d, i) => (
                 <ChoiceChip key={d.getTime()} active={isSameDay(d, day)} onClick={() => setDay(d)}>
-                  {i < 2 ? formatDay(d, locale, dayLabels, now) : formatWeekdayShort(d, locale)}
+                  {i < 2 ? formatDay(d, locale, dayLabels, now) : formatShortDate(d, locale)}
                 </ChoiceChip>
               ))}
             </div>
@@ -95,6 +100,6 @@ export function NowPage() {
           </Section>
         ) : null}
       </div>
-    </>
+    </Page>
   );
 }

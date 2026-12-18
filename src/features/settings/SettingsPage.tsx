@@ -4,6 +4,7 @@ import { RiLogoutBoxLine, RiSmartphoneLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { LanguageSwitch } from "@/components/app/LanguageSwitch";
+import { Page } from "@/components/app/Page";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Section } from "@/components/app/Section";
 import { UserAvatar } from "@/components/app/UserAvatar";
@@ -20,10 +21,9 @@ export function SettingsPage() {
   const [editingMe, setEditingMe] = useState(false);
 
   return (
-    <>
+    <Page>
       <PageHeader title={t("settings.title")} />
-      {/* Forms and lists keep a readable width on desktop. */}
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-6">
         <Section title={t("settings.me")}>
           <div className="flex items-center gap-3">
             <UserAvatar name={me.name} color={me.color} size="xl" />
@@ -60,6 +60,6 @@ export function SettingsPage() {
           </p>
         </Section>
       </div>
-    </>
+    </Page>
   );
 }

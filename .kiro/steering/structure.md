@@ -8,12 +8,12 @@ src/
   app/            Providers, router (lazy pages), layout/ (AppShell, BottomTabs, SideNav)
   components/
     base/ foundations/ application/   BoardUI (generated, don't edit)
-    app/          Our shared pieces: UserAvatar, CarIcon, Section/Card, PageHeader, ChoiceChip, TimeInput, LanguageSwitch
+    app/          Our shared pieces: Page (every page's frame), PageHeader, UserAvatar, CarAvatar, Section/Card, ChoiceChip, LanguageSwitch
   features/
     now/          Home: CarRow list, day chips + DayTimeline
     bookings/     queries, availability (pure status/conflict logic), series, sheets (URL state),
-                  BookingForm + form/ (Now/Later/Repeat fields, CarPicker), BookingDetails, MyBookingsPage
-    schedule/     DayTimeline, WeekGrid, SchedulePage
+                  BookingForm + form/ (WhenFields, pickers, RepeatFields, CarPicker, NowClash, NoteField, SummaryLine), BookingDetails, MyBookingsPage
+    schedule/     DayTimeline, WeekGrid, MonthGrid, SchedulePage
     groups/       CurrentGroup (GroupProvider, useGroup/useGroupId/useMe), queries, GroupSwitcher,
                   WelcomePage, JoinPage, GroupPage (InviteSection, MembersSection, CarsSection)
     people/       CurrentUser (session + profile), LoginPage + EmailCodeForm, DevSignIn, MemberDialog

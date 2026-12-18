@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { RiDeleteBinLine, RiEditLine, RiLogoutBoxRLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { AlertDialog } from "@/components/base/modal/modal";
+import { Page } from "@/components/app/Page";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Section } from "@/components/app/Section";
 import { useRemoveMember } from "@/features/people/queries";
@@ -26,9 +27,11 @@ export function GroupPage() {
   const close = (open: boolean) => !open && setDialog(null);
 
   return (
-    <>
+    <Page>
       <PageHeader
         title={t("group.title")}
+        // Desktop shows the switcher in the sidebar.
+        subtitle={<GroupSwitcher className="lg:hidden" />}
         actions={
           isAdmin ? (
             <Button className="tap" variant="secondary" size="small" leadingIcon={RiEditLine} onClick={() => setDialog("rename")}>
@@ -37,9 +40,8 @@ export function GroupPage() {
           ) : undefined
         }
       />
-      <GroupSwitcher className="-mt-2 mb-5 lg:hidden" />
 
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-6">
         {isAdmin ? <InviteSection /> : <p className="px-1 text-body-regular text-text-secondary">{t("group.askAdmin")}</p>}
         <MembersSection />
         <CarsSection />
@@ -77,6 +79,6 @@ export function GroupPage() {
         cancelLabel={t("common.cancel")}
         onConfirm={() => remove.mutateAsync(group.id)}
       />
-    </>
+    </Page>
   );
 }

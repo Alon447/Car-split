@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { RiRepeatLine } from "@remixicon/react";
 import { Chip } from "@/components/base/badges/chip";
-import { CarIcon } from "@/components/app/CarIcon";
+import { CarAvatar } from "@/components/app/CarAvatar";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
 import type { Booking, Car, Profile } from "@/lib/supabase";
@@ -34,7 +34,7 @@ export function BookingRow({ booking, car, person, now, showPerson }: BookingRow
       {showPerson && person ? (
         <UserAvatar name={person.name} color={person.color} size="lg" />
       ) : (
-        <CarIcon />
+        <CarAvatar name={car?.name ?? ""} />
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1 truncate text-body-medium text-text-primary">

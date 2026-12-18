@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { RiAddLine, RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { AlertDialog } from "@/components/base/modal/modal";
-import { CarIcon } from "@/components/app/CarIcon";
+import { CarAvatar } from "@/components/app/CarAvatar";
 import { Section } from "@/components/app/Section";
 import type { Car } from "@/lib/supabase";
 import { CarDialog } from "@/features/cars/CarDialog";
@@ -33,11 +33,8 @@ export function CarsSection() {
       <ul className="-my-1 flex flex-col">
         {cars.map((car) => (
           <li key={car.id} className="flex items-center gap-3 py-1.5">
-            <CarIcon />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-body-medium text-text-primary">{car.name}</span>
-              {car.plate ? <bdi dir="ltr" className="truncate text-caption-1-regular text-text-tertiary">{car.plate}</bdi> : null}
-            </span>
+            <CarAvatar name={car.name} />
+            <span className="min-w-0 flex-1 truncate text-body-medium text-text-primary">{car.name}</span>
             {isAdmin ? (
               <>
                 <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editCar")} onClick={() => setEditing(car)} />

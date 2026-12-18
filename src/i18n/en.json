@@ -67,7 +67,6 @@
   "book": {
     "newTitle": "New booking",
     "editTitle": "Edit booking",
-    "starts": "Starts",
     "which": "Which car?",
     "free": "Free",
     "takenBy": "Taken by {{name}} {{range}}",
@@ -77,10 +76,9 @@
     "endBeforeStart": "The end must be after the start.",
     "inPast": "The start can't be in the past.",
     "tooLong": "A booking can be at most 14 days.",
-    "repeat": "Repeat weekly",
+    "repeat": "Repeat every week",
     "repeatOn": "On",
     "repeatUntil": "Until",
-    "firstDay": "First day",
     "pickDays": "Pick at least one day.",
     "untilBeforeStart": "The last day must be after the first day.",
     "seriesTooLong": "A repeating booking can run for at most 6 months.",
@@ -90,15 +88,15 @@
     "seriesSkipped": "Skipped {{count}} days that were already taken: {{days}}",
     "occurrences": "{{count}} days",
     "startNow": "Now",
-    "startLater": "Later",
     "takeNow": "Take now",
-    "day": "Day",
     "startTime": "Start time",
     "otherDate": "Other date",
     "endDay": "End day",
     "endTime": "End time",
     "endInPast": "The end can't be in the past.",
-    "alreadyFinished": "This booking already finished and can't be changed."
+    "alreadyFinished": "This booking already finished and can't be changed.",
+    "when": "When?",
+    "addNote": "Add a note"
   },
   "booking": {
     "title": "Booking",
@@ -130,7 +128,10 @@
     "prev": "Previous",
     "next": "Next",
     "everyone": "Everyone",
-    "nothing": "No bookings"
+    "nothing": "No bookings",
+    "month": "Month",
+    "bookingsCount_one": "1 booking",
+    "bookingsCount_other": "{{count}} bookings"
   },
   "my": {
     "title": "My bookings",
@@ -164,7 +165,6 @@
     "archiveCarText": "The car is hidden and its future bookings are deleted.",
     "carName": "Car name",
     "carNamePlaceholder": "e.g. Mazda 3",
-    "plate": "Plate",
     "nameRequired": "Enter a name.",
     "install": "Install on your phone",
     "installText": "iPhone: Share → Add to Home Screen. Android: menu → Install app.",

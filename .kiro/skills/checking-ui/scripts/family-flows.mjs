@@ -155,6 +155,17 @@ await alon.waitForTimeout(1200);
 const fits = await alon.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 pass("busy week view fits the screen", fits);
 await shot(alon, "busy-week");
+// Month view: a calendar of days; tapping a day opens it in the day view.
+await alon.getByText(T(/^Month$/, /^חודש$/)).first().tap();
+await alon.waitForTimeout(1000);
+const dayCells = alon.getByRole("button", { name: T(/\d+\/\d+, ([1-9]\d* bookings|1 booking)$/, /\d+\/\d+, ([1-9]\d* הזמנות|הזמנה אחת)$/) });
+const busyDays = await dayCells.count();
+const monthFits = await alon.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+pass("month view shows booked days and fits", busyDays >= 10 && monthFits, `${busyDays} days with bookings`);
+await shot(alon, "busy-month");
+await dayCells.first().tap();
+await alon.waitForTimeout(800);
+pass("tapping a day in the month opens that day", (await alon.getByRole("radio", { name: T(/^Day$/, /^יום$/), checked: true }).count()) > 0 || (await alon.locator("div.relative.h-14").count()) > 0);
 await alon.goto(base + "/my");
 await alon.waitForTimeout(1000);
 const mine = Number(sql(`select count(*) from bookings where user_id = '${uid("Alon")}' and end_at > now() and group_id = '${FAMILY}';`));

@@ -50,9 +50,9 @@ insert into public.group_members (group_id, profile_id, role, color) values
 on conflict do nothing;
 
 -- Created a second apart, so they list in this order (the app sorts by creation).
-insert into public.cars (id, group_id, name, plate, created_at) values
-  ('cccccccc-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001', 'Mazda 3', '12-345-67', now() - interval '3 seconds'),
-  ('cccccccc-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-000000000001', 'Toyota Corolla', '23-456-78', now() - interval '2 seconds'),
-  ('cccccccc-0000-4000-8000-000000000003', 'bbbbbbbb-0000-4000-8000-000000000001', 'Kia Picanto', '34-567-89', now() - interval '1 second'),
-  ('cccccccc-0000-4000-8000-000000000004', 'bbbbbbbb-0000-4000-8000-000000000002', 'Work van', '45-678-90', now())
+insert into public.cars (id, group_id, name, created_at) values
+  ('cccccccc-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000001', 'Mazda 3', now() - interval '3 seconds'),
+  ('cccccccc-0000-4000-8000-000000000002', 'bbbbbbbb-0000-4000-8000-000000000001', 'Toyota Corolla', now() - interval '2 seconds'),
+  ('cccccccc-0000-4000-8000-000000000003', 'bbbbbbbb-0000-4000-8000-000000000001', 'Kia Picanto', now() - interval '1 second'),
+  ('cccccccc-0000-4000-8000-000000000004', 'bbbbbbbb-0000-4000-8000-000000000002', 'Work van', now())
 on conflict (id) do nothing;

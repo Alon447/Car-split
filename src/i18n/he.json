@@ -67,7 +67,6 @@
   "book": {
     "newTitle": "הזמנה חדשה",
     "editTitle": "עריכת הזמנה",
-    "starts": "התחלה",
     "which": "איזה רכב?",
     "free": "פנוי",
     "takenBy": "תפוס על ידי {{name}} {{range}}",
@@ -80,7 +79,6 @@
     "repeat": "חוזר כל שבוע",
     "repeatOn": "בימים",
     "repeatUntil": "עד",
-    "firstDay": "יום ראשון להזמנה",
     "pickDays": "בחרו לפחות יום אחד.",
     "untilBeforeStart": "היום האחרון חייב להיות אחרי היום הראשון.",
     "seriesTooLong": "הזמנה חוזרת יכולה להימשך עד 6 חודשים.",
@@ -90,15 +88,15 @@
     "seriesSkipped": "דילגנו על {{count}} ימים שכבר היו תפוסים: {{days}}",
     "occurrences": "{{count}} ימים",
     "startNow": "עכשיו",
-    "startLater": "מאוחר יותר",
     "takeNow": "לקחת עכשיו",
-    "day": "יום",
     "startTime": "שעת התחלה",
     "otherDate": "תאריך אחר",
     "endDay": "יום סיום",
     "endTime": "שעת סיום",
     "endInPast": "אי אפשר לסיים בעבר.",
-    "alreadyFinished": "ההזמנה הזו כבר הסתיימה ואי אפשר לשנות אותה."
+    "alreadyFinished": "ההזמנה הזו כבר הסתיימה ואי אפשר לשנות אותה.",
+    "when": "מתי?",
+    "addNote": "הוספת הערה"
   },
   "booking": {
     "title": "הזמנה",
@@ -130,7 +128,10 @@
     "prev": "הקודם",
     "next": "הבא",
     "everyone": "כולם",
-    "nothing": "אין הזמנות"
+    "nothing": "אין הזמנות",
+    "month": "חודש",
+    "bookingsCount_one": "הזמנה אחת",
+    "bookingsCount_other": "{{count}} הזמנות"
   },
   "my": {
     "title": "ההזמנות שלי",
@@ -164,7 +165,6 @@
     "archiveCarText": "הרכב יוסתר וההזמנות העתידיות שלו יימחקו.",
     "carName": "שם הרכב",
     "carNamePlaceholder": "למשל: מאזדה 3",
-    "plate": "מספר רישוי",
     "nameRequired": "הזינו שם.",
     "install": "התקנה בטלפון",
     "installText": "אייפון: שיתוף ← הוספה למסך הבית. אנדרואיד: תפריט ← התקנת אפליקציה.",

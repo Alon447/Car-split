@@ -60,7 +60,9 @@ await page.evaluate((l) => { localStorage.clear(); localStorage.setItem("i18next
 // 0. Signed out, the app only shows the login page.
 await page.goto(base + "/my");
 await page.waitForURL(base + "/login");
-console.log("signed out goes to login:", (await page.getByRole("button", { name: L ? /Google/ : /Continue with Google/ }).count()) ? "PASS" : "FAIL");
+// The login page is a lazy route: wait for it instead of counting right away.
+const googleShown = await page.getByRole("button", { name: L ? /Google/ : /Continue with Google/ }).waitFor({ timeout: 8000 }).then(() => true, () => false);
+console.log("signed out goes to login:", googleShown ? "PASS" : "FAIL");
 await measure("login");
 await page.getByRole("button", { name: "Alon", exact: true }).tap(); // local test sign-in
 await page.waitForURL(base + "/");
@@ -78,7 +80,6 @@ console.log("take now:", (await page.getByText(L ? /את\/ה, עד/ : /You, unti
 
 // 2. Book tomorrow 09:00 for 4 hours with chips only: Tomorrow → 09:00 → 4 hours → car
 await page.getByRole("button", { name: L ? /^הזמנה חדשה$/ : /^New booking$/ }).tap();
-await page.getByRole("dialog").getByRole("radio", { name: L ? /מאוחר יותר/ : /Later/ }).tap();
 await measure("book");
 const dialog = page.getByRole("dialog");
 await dialog.getByRole("button", { name: L ? /^מחר$/ : /^Tomorrow$/ }).tap();
@@ -112,8 +113,9 @@ console.log("book tomorrow 09:00-13:00 with chips:", booked === `${tomorrowDay} 
 
 // 3. Repeating booking, touch only
 await page.getByRole("button", { name: L ? /^הזמנה חדשה$/ : /^New booking$/ }).tap();
-await page.getByRole("dialog").getByRole("radio", { name: L ? /מאוחר יותר/ : /Later/ }).tap();
-await dialog.getByText(L ? /חוזר כל שבוע/ : /Repeat weekly/).tap();
+// "Repeat every week" appears once a day is chosen (not for "Now").
+await dialog.getByRole("button", { name: L ? /^מחר$/ : /^Tomorrow$/ }).tap();
+await dialog.getByText(L ? /חוזר כל שבוע/ : /Repeat every week/).tap();
 await measure("repeat");
 await offscreen("repeat form");
 await shot("repeat");

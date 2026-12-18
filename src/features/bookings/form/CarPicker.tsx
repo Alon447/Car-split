@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Label, RadioGroup } from "react-aria-components";
 import { RadioCard } from "@/components/base/radio/radio-card";
+import { CarAvatar } from "@/components/app/CarAvatar";
 import { useLang } from "@/i18n/useLang";
 import type { Booking, Car, Profile } from "@/lib/supabase";
 import { formatRange } from "@/lib/time";
@@ -54,7 +55,18 @@ export function CarPicker({ options, value, onChange }: { options: CarOption[]; 
       <Label className="text-body-medium text-text-primary">{t("book.which")}</Label>
       <div className="flex flex-col gap-2">
         {options.map((o) => (
-          <RadioCard key={o.car.id} value={o.car.id} isDisabled={o.disabled} title={o.car.name} description={o.description} />
+          <RadioCard
+            key={o.car.id}
+            value={o.car.id}
+            isDisabled={o.disabled}
+            title={
+              <span className="flex items-center gap-2">
+                <CarAvatar name={o.car.name} size="sm" />
+                {o.car.name}
+              </span>
+            }
+            description={o.description}
+          />
         ))}
       </div>
       {options.length > 0 && options.every((o) => o.disabled) ? (

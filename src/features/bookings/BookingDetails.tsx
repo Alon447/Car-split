@@ -7,7 +7,7 @@ import { DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer
 import { AlertDialog } from "@/components/base/modal/modal";
 import { Spinner } from "@/components/base/spinner/spinner";
 import { toast } from "@/lib/toast";
-import { CarIcon } from "@/components/app/CarIcon";
+import { CarAvatar } from "@/components/app/CarAvatar";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
 import type { Booking } from "@/lib/supabase";
@@ -95,10 +95,9 @@ function Details({ booking }: { booking: Booking }) {
       <DrawerHeader title={car?.name ?? t("booking.title")} closeLabel={t("common.close")} />
       <DrawerBody className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <CarIcon />
+          <CarAvatar name={car?.name ?? ""} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-headline-medium text-text-primary">{formatRange(startOf(booking), end, locale, dayLabels, now)}</span>
-            {car?.plate ? <bdi dir="ltr" className="text-caption-1-regular text-text-tertiary">{car.plate}</bdi> : null}
           </div>
           <Chip color={PHASE[phase].color}>{t(PHASE[phase].label)}</Chip>
         </div>

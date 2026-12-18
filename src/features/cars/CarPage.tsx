@@ -6,7 +6,8 @@ import { addDays, startOfDay } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { Textarea } from "@/components/base/textarea/textarea";
 import { toast } from "@/lib/toast";
-import { CarIcon } from "@/components/app/CarIcon";
+import { CarAvatar } from "@/components/app/CarAvatar";
+import { Page } from "@/components/app/Page";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Card, Section } from "@/components/app/Section";
 import type { Car } from "@/lib/supabase";
@@ -29,12 +30,11 @@ export function CarPage() {
     <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftLine} aria-label={t("common.back")} onClick={() => navigate(-1)} />
   );
 
-  if (isLoading) return <PageHeader title="" leading={back} />;
   if (!car) {
     return (
-      <>
-        <PageHeader title={t("car.notFound")} leading={back} />
-      </>
+      <Page>
+        <PageHeader title={isLoading ? "" : t("car.notFound")} leading={back} />
+      </Page>
     );
   }
   return <CarDetails car={car} back={back} />;
@@ -52,18 +52,18 @@ function CarDetails({ car, back }: { car: Car; back: React.ReactNode }) {
   const saveNotes = useUpdateCarNotes();
 
   return (
-    <>
-      <PageHeader title={car.name} leading={back} />
-      <div className="flex max-w-3xl flex-col gap-6">
-        <Card className="flex items-center gap-3">
-          <CarIcon />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <span className="text-headline-semibold text-text-primary">{car.name}</span>
-            {car.plate ? <bdi dir="ltr" className="text-body-regular text-text-secondary">{car.plate}</bdi> : null}
-          </div>
-          <StatusChip status={status} />
-        </Card>
-
+    <Page>
+      <PageHeader
+        leading={back}
+        title={
+          <span className="flex min-w-0 items-center gap-3">
+            <CarAvatar name={car.name} />
+            <span className="truncate">{car.name}</span>
+          </span>
+        }
+        actions={<StatusChip status={status} />}
+      />
+      <div className="flex flex-col gap-6">
         <Section title={t("car.notes")}>
           <form
             className="flex flex-col gap-2"
@@ -89,6 +89,6 @@ function CarDetails({ car, back }: { car: Car; back: React.ReactNode }) {
           </Card>
         </Section>
       </div>
-    </>
+    </Page>
   );
 }

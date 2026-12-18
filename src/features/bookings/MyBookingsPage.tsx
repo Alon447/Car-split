@@ -5,7 +5,8 @@ import { addDays, startOfDay } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { AlertDialog } from "@/components/base/modal/modal";
 import { toast } from "@/lib/toast";
-import { CarIcon } from "@/components/app/CarIcon";
+import { CarAvatar } from "@/components/app/CarAvatar";
+import { Page } from "@/components/app/Page";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Card, Section } from "@/components/app/Section";
 import type { Booking, Car, Series } from "@/lib/supabase";
@@ -47,9 +48,9 @@ export function MyBookingsPage() {
   );
 
   return (
-    <>
+    <Page>
       <PageHeader title={t("my.title")} />
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="flex flex-col gap-6">
         {groups.in_progress.length ? <Section title={t("my.now")} bare>{list(groups.in_progress)}</Section> : null}
         {series.length ? (
           <Section title={t("my.repeating")} bare>
@@ -73,7 +74,7 @@ export function MyBookingsPage() {
           </div>
         ) : null}
       </div>
-    </>
+    </Page>
   );
 }
 
@@ -85,7 +86,7 @@ function SeriesRow({ series, car }: { series: Series; car?: Car }) {
 
   return (
     <div className="flex items-center gap-3 p-2">
-      <CarIcon />
+      <CarAvatar name={car?.name ?? ""} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1 truncate text-body-medium text-text-primary">
           {car?.name}

@@ -5,7 +5,7 @@ import { addDays, differenceInCalendarDays, isSameDay, startOfDay } from "date-f
 import { DatePicker } from "@/components/base/date-picker/date-picker";
 import { ChoiceChip } from "@/components/app/ChoiceChip";
 import { useLang } from "@/i18n/useLang";
-import { HOUR, calendarToDate, combine, formatDay, formatShortDate, formatWeekdayShort, toCalendarDate, timeToSql, toTime } from "@/lib/time";
+import { HOUR, calendarToDate, combine, formatDay, formatShortDate, toCalendarDate, timeToSql, toTime } from "@/lib/time";
 import { EVENING, LENGTH_HOURS, type FormValues, type Length } from "./useBookingForm";
 
 // The only time pickers in the app: days, times and lengths are all chips.
@@ -25,8 +25,18 @@ function ChipRow({ label, children, rowRef }: { label: string; children: ReactNo
   );
 }
 
-/** `from` … +6 days as chips, plus "Other date" for anything further. */
-export function DayChips({ label, value, onChange, now, from }: { label: string; value: CalendarDate; onChange: (d: CalendarDate) => void; now: Date; from?: CalendarDate }) {
+/**
+ * `from` … +6 days as chips, plus "Other date" for anything further.
+ * `nowChip` puts "Now" first, so "when?" is one question (the booking sheet).
+ */
+export function DayChips({ label, value, onChange, now, from, nowChip }: {
+  label: string;
+  value: CalendarDate;
+  onChange: (d: CalendarDate) => void;
+  now: Date;
+  from?: CalendarDate;
+  nowChip?: { active: boolean; onSelect: () => void };
+}) {
   const { t } = useTranslation();
   const { locale, dayLabels } = useLang();
   const otherRef = useRef<HTMLSpanElement>(null);
@@ -34,19 +44,25 @@ export function DayChips({ label, value, onChange, now, from }: { label: string;
   const first = from ? calendarToDate(from) : startOfDay(now);
   const days = Array.from({ length: DAY_CHIPS }, (_, i) => addDays(first, i));
   const picked = calendarToDate(value);
+  const nowActive = !!nowChip?.active;
   const inChips = days.some((d) => isSameDay(d, picked));
 
   return (
     <ChipRow label={label}>
+      {nowChip ? (
+        <ChoiceChip active={nowActive} onClick={nowChip.onSelect}>
+          {t("book.startNow")}
+        </ChoiceChip>
+      ) : null}
       {days.map((d) => (
-        <ChoiceChip key={d.getTime()} active={isSameDay(d, picked)} onClick={() => onChange(toCalendarDate(d))}>
-          {[0, 1].includes(differenceInCalendarDays(d, now)) ? formatDay(d, locale, dayLabels, now) : formatWeekdayShort(d, locale)}
+        <ChoiceChip key={d.getTime()} active={!nowActive && isSameDay(d, picked)} onClick={() => onChange(toCalendarDate(d))}>
+          {[0, 1].includes(differenceInCalendarDays(d, now)) ? formatDay(d, locale, dayLabels, now) : formatShortDate(d, locale)}
         </ChoiceChip>
       ))}
       {/* The calendar anchors to this wrapper; the chip inside looks like every other chip. */}
       <span ref={otherRef} className="flex shrink-0">
-        <ChoiceChip active={!inChips} onClick={() => setOpen(true)}>
-          {inChips ? t("book.otherDate") : formatShortDate(picked, locale)}
+        <ChoiceChip active={!nowActive && !inChips} onClick={() => setOpen(true)}>
+          {inChips || nowActive ? t("book.otherDate") : formatShortDate(picked, locale)}
         </ChoiceChip>
       </span>
       <DatePicker

@@ -106,6 +106,14 @@
   --color-button-ghost-foreground: var(--color-accent-200);
 }
 
+/* Always reserve the scrollbar's space, so moving between a short page and a long one
+ * doesn't shift the layout and the sidebar sideways (MDN: scrollbar-gutter). */
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
 /* Hand cursor on everything clickable. Tailwind v4 resets buttons to the
  * default arrow. In the base layer, so a utility such as cursor-not-allowed
  * still wins. */

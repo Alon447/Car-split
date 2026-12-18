@@ -1,10 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/base/buttons/button";
 import { DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
-import { Input } from "@/components/base/input/input";
-import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { Spinner } from "@/components/base/spinner/spinner";
-import { Switch } from "@/components/base/switch/switch";
 import { toast } from "@/lib/toast";
 import { useLang } from "@/i18n/useLang";
 import type { Booking } from "@/lib/supabase";
@@ -14,9 +11,10 @@ import { useCars } from "@/features/cars/queries";
 import { useMe } from "@/features/groups/CurrentGroup";
 import { useProfileMap } from "@/features/people/queries";
 import { CarPicker, useCarOptions } from "./form/CarPicker";
-import { NowFields } from "./form/NowFields";
-import { RepeatFields } from "./form/RepeatFields";
-import { initialValues, useBookingForm, type FormValues, type StartMode } from "./form/useBookingForm";
+import { NoteField } from "./form/NoteField";
+import { NowClash } from "./form/NowClash";
+import { SummaryLine } from "./form/SummaryLine";
+import { initialValues, useBookingForm, type FormValues } from "./form/useBookingForm";
 import { WhenFields } from "./form/WhenFields";
 import { useBooking, useBookingsInRange, useCreateBooking, useCreateSeries, useUpdateBooking } from "./queries";
 import { Sheet } from "./Sheet";
@@ -63,7 +61,10 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
     repeat,
     ignoreId: editing?.id,
   });
-  const selected = options.find((o) => o.car.id === values.carId && !o.disabled)?.car.id ?? null;
+  // The chosen car, or else the first one that's free, so "Book" works without an extra tap.
+  // The summary above the button names the car, so the default is never hidden.
+  const selected =
+    options.find((o) => o.car.id === values.carId && !o.disabled)?.car.id ?? options.find((o) => !o.disabled)?.car.id ?? null;
 
   const create = useCreateBooking();
   const update = useUpdateBooking();
@@ -127,42 +128,12 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
         }}
       >
         <DrawerHeader title={title} closeLabel={t("common.close")} />
+        {/* Top to bottom: when → which car → (optional) note. One main button at the bottom. */}
         <DrawerBody className="flex flex-col gap-5">
-          {!editing ? (
-            <SegmentedControl
-              aria-label={t("book.starts")}
-              selectedKeys={[values.mode]}
-              onSelectionChange={(keys) => {
-                const mode = [...keys][0] as StartMode | undefined;
-                if (mode) set({ mode });
-              }}
-              className="w-full"
-            >
-              <SegmentedControlItem id="now" className="tap flex-1">
-                {t("book.startNow")}
-              </SegmentedControlItem>
-              <SegmentedControlItem id="later" className="tap flex-1">
-                {t("book.startLater")}
-              </SegmentedControlItem>
-            </SegmentedControl>
-          ) : null}
-
+          <WhenFields values={values} set={set} start={start} end={end} now={now} editing={!!editing} />
           {values.mode === "now" ? (
-            <NowFields values={values} set={set} end={end} now={now} bookings={bookings} people={people} meId={me.id} />
-          ) : (
-            <>
-              {!editing ? (
-                <Switch isSelected={values.repeat} onChange={(on) => set({ repeat: on })}>
-                  {t("book.repeat")}
-                </Switch>
-              ) : null}
-              {repeat ? (
-                <RepeatFields values={values} set={set} start={start} end={end} count={slots.length} now={now} />
-              ) : (
-                <WhenFields values={values} set={set} start={start} end={end} now={now} />
-              )}
-            </>
-          )}
+            <NowClash values={values} set={set} end={end} now={now} bookings={bookings} people={people} meId={me.id} />
+          ) : null}
 
           {error ? (
             <p role="alert" className="text-body-regular text-text-error-primary">
@@ -172,13 +143,14 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
             <CarPicker options={options} value={selected} onChange={(carId) => set({ carId })} />
           )}
 
-          <Input label={t("common.note")} placeholder={t("common.notePlaceholder")} value={values.note} onChange={(note) => set({ note })} maxLength={200} />
+          <NoteField value={values.note} onChange={(note) => set({ note })} />
         </DrawerBody>
-        <DrawerFooter>
-          <Button className="tap" variant="secondary" onClick={close}>
-            {t("common.cancel")}
-          </Button>
-          <Button className="tap" type="submit" disabled={!!error || !selected || pending}>
+        {/* No Cancel button: the sheet's close button, Escape and swiping down all cancel. */}
+        <DrawerFooter className="flex-col items-stretch gap-2">
+          {!error ? (
+            <SummaryLine values={values} start={start} end={end} now={now} repeat={repeat} days={slots.length} carName={cars.find((c) => c.id === selected)?.name} />
+          ) : null}
+          <Button className="tap w-full" type="submit" disabled={!!error || !selected || pending}>
             {editing ? t("common.save") : values.mode === "now" ? t("book.takeNow") : t("book.book")}
           </Button>
         </DrawerFooter>

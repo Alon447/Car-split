@@ -19,7 +19,10 @@ const source = walk("src")
 
 // Keys built at runtime, e.g. t(`weekday.${d}`) or t(`book.${error}`), are listed here by prefix.
 const DYNAMIC = ["weekday.", "take.h", "book.endBeforeStart", "book.inPast", "book.tooLong", "book.pickDays", "book.untilBeforeStart", "book.seriesTooLong"];
-const used = (key) => DYNAMIC.some((p) => key.startsWith(p)) || source.includes(`"${key}"`) || source.includes(`'${key}'`);
+// Plural forms (i18next): t("x.items", { count }) reads x.items_one / x.items_other.
+const base = (key) => key.replace(/_(zero|one|two|few|many|other)$/, "");
+const used = (key) =>
+  DYNAMIC.some((p) => key.startsWith(p)) || [key, base(key)].some((k) => source.includes(`"${k}"`) || source.includes(`'${k}'`));
 
 const problems = [
   ...en.filter((k) => !he.includes(k)).map((k) => `missing in he.json: ${k}`),

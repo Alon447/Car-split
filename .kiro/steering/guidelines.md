@@ -41,10 +41,12 @@ Every rule here comes from a published source. When you make a UI decision, find
 | ≥ 1024 (`lg`), desktop | Sidebar with "New booking" at the top | Side panel | Now page in two columns (cars, your next booking); timeline full width |
 
 - Mobile first: no prefix = phone, add `md:`/`lg:` for more space.
-- Readable widths: forms and lists (`Settings`, `My bookings`, car page) are capped at `max-w-3xl`; only the Now page and Schedule use the full width.
+- Readable widths: forms and lists (Settings, My bookings, Group, car page) are `<Page>` (max-w-3xl, centered); the Now page and Schedule are `<Page width="wide">` (max-w-6xl).
 - Don't stretch a row so its action sits far from its label. Put more columns side by side instead.
 - CSS grid columns must be `minmax(0, …)` (also the one-column phone grid): a plain `1fr` column won't shrink below its longest text and pushes the page sideways ([MDN minmax](https://developer.mozilla.org/en-US/docs/Web/CSS/minmax)). The `checking-ui` touch flow checks the page fits with real bookings.
 - Scroll a chip row by setting its own `scrollLeft`, never with `scrollIntoView()`, which also scrolls the sheet or page around it.
+- [`scrollbar-gutter: stable`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-gutter) on `html` (app.css): the scrollbar's space is always reserved, so going from a short page to a long one doesn't shift the sidebar and content sideways.
+- One page frame for all pages (`<Page>`): content is centered in the space next to the navigation with a max width by page type, so titles and cards line up from page to page ([Tailwind container pattern](https://thelinuxcode.com/tailwind-css-container-practical-guide-to-predictable-responsive-layouts/): fill small screens, cap large ones).
 
 ## Color
 
@@ -60,6 +62,7 @@ Every rule here comes from a published source. When you make a UI decision, find
 
 ## Interaction and copy
 
+- [Progressive disclosure (UXPin)](https://www.uxpin.com/studio/blog/what-is-progressive-disclosure): show what's needed for the task now, reveal optional detail on request. Why the booking sheet hides "Repeat every week" until a day is chosen and keeps the note behind "Add a note".
 - [Hick's law](https://uxcel.com/blog/hicks-law-in-ux-design-simplifying-choices-for-faster-decisions): fewer choices are faster. That's why there's one booking flow (Now/Later) and one action per car row.
 - [Zipcar](https://www.zipcar.com/node/54252) and other car-sharing apps: one "book" action where "now" is the default start, not a separate path.
 - [Time picker UX (Eleken)](https://www.eleken.co/blog-posts/time-picker-ux): default to the next slot, offer common intervals (30 min) and durations, 24-hour clock, show a clear summary. Our pickers: day chips → time chips → length chips → summary line.

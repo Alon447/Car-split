@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"cars": {
                   Row: {
-                    "created_at": string,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null,"plate": string | null
+                    "created_at": string,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null,"plate"?: string | null
+                    "created_at"?: string,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null,"plate"?: string | null
+                    "created_at"?: string,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null
                   }
                   Relationships: [
                     {

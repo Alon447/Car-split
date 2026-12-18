@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { differenceInCalendarDays } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { AlertDialog } from "@/components/base/modal/modal";
-import { CarIcon } from "@/components/app/CarIcon";
+import { CarAvatar } from "@/components/app/CarAvatar";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
 import type { Car, Profile } from "@/lib/supabase";
@@ -55,7 +55,7 @@ export function CarRow({ car, status, people, meId, now }: CarRowProps) {
         to={status.kind === "in_use" ? { search: `?sheet=booking&id=${status.current.id}` } : `/cars/${car.id}`}
         className="tap flex min-w-0 flex-1 items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
-        <CarIcon />
+        <CarAvatar name={car.name} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-headline-semibold text-text-primary">{car.name}</span>
           {/* The holder's avatar, or a status dot. The words say the same, so color isn't the only signal. */}

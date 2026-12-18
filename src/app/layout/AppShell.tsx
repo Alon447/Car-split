@@ -52,7 +52,8 @@ function Shell() {
   return (
     <div className="min-h-dvh bg-background-secondary-default md:flex">
       <SideNav />
-      <main className="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 pb-32 md:px-8 md:pb-12 lg:max-w-6xl">
+      {/* Width and centering come from each page's <Page>. */}
+      <main className="w-full min-w-0 flex-1 px-4 pb-32 md:px-8 md:pb-12">
         <Outlet />
       </main>
       {/* Phones only: on wider windows "New booking" sits in the side navigation. */}

@@ -25,13 +25,12 @@ function CarForm({ car, onDone }: { car?: Car; onDone: () => void }) {
   const { t } = useTranslation();
   const save = useSaveCar();
   const [name, setName] = useState(car?.name ?? "");
-  const [plate, setPlate] = useState(car?.plate ?? "");
   const [touched, setTouched] = useState(false);
 
   const submit = () => {
     setTouched(true);
     if (name.trim() === "") return;
-    save.mutate({ id: car?.id, name, plate }, { onSuccess: onDone });
+    save.mutate({ id: car?.id, name }, { onSuccess: onDone });
   };
 
   return (
@@ -54,7 +53,6 @@ function CarForm({ car, onDone }: { car?: Car; onDone: () => void }) {
           isInvalid={touched && name.trim() === ""}
           errorMessage={t("settings.nameRequired")}
         />
-        <Input label={t("settings.plate")} value={plate} onChange={setPlate} maxLength={20} inputDir="ltr" />
       </ModalBody>
       <ModalFooter>
         <Button className="tap" variant="secondary" onClick={onDone}>
