@@ -2,10 +2,9 @@ import { useTranslation } from "react-i18next";
 import { today, getLocalTimeZone } from "@internationalized/date";
 import { Button } from "@/components/base/buttons/button";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
-import { TimeInput } from "@/components/app/TimeInput";
 import { endsNextDay } from "../series";
 import type { FormValues } from "./useBookingForm";
-import { Row } from "./WhenFields";
+import { Row, StartAndLength } from "./WhenFields";
 
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
@@ -15,14 +14,14 @@ interface RepeatFieldsProps {
   count: number;
 }
 
-/** Weekly rule: which weekdays, what hours, from which day until which day. */
+/** Weekly rule: which weekdays, start time + length, from which day until which day. */
 export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
   const { t } = useTranslation();
   const toggleDay = (d: number) =>
     set({ weekdays: values.weekdays.includes(d) ? values.weekdays.filter((x) => x !== d) : [...values.weekdays, d].sort() });
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <span className="text-body-medium text-text-primary">{t("book.repeatOn")}</span>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("book.repeatOn")}>
@@ -44,15 +43,9 @@ export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
         </div>
       </div>
 
-      <Row label={`${t("book.from")} / ${t("book.to")}`}>
-        <TimeInput aria-label={t("book.from")} value={values.startTime} onChange={(startTime) => set({ startTime })} />
-        <TimeInput
-          aria-label={t("book.to")}
-          value={values.endTime}
-          onChange={(endTime) => set({ endTime })}
-          hint={endsNextDay(values.startTime, values.endTime) ? t("common.nextDay") : undefined}
-        />
-      </Row>
+      {/* Times repeat every day, so "now" doesn't hide any start time here. */}
+      <StartAndLength values={values} set={set} now={new Date(0)} multiDay={false} />
+      {endsNextDay(values.startTime, values.endTime) ? <p className="-mt-2 text-body-2-regular text-text-secondary">{t("common.nextDay")}</p> : null}
 
       <Row label={`${t("book.firstDay")} / ${t("book.repeatUntil")}`}>
         <DatePicker

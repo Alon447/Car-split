@@ -73,30 +73,28 @@ await page.getByRole("dialog").getByRole("button", { name: L ? /^לקחת עכש
 await page.waitForTimeout(800);
 console.log("take now:", (await page.getByText(L ? /את\/ה, עד/ : /You, until/).count()) ? "PASS" : "FAIL");
 
-// 2. Book tomorrow with the date picker, type a time, pick a car
+// 2. Book tomorrow 09:00 for 4 hours with chips only: Tomorrow → 09:00 → 4 hours → car
 await page.getByRole("button", { name: L ? /^הזמנה חדשה$/ : /^New booking$/ }).tap();
 await page.getByRole("dialog").getByRole("radio", { name: L ? /מאוחר יותר/ : /Later/ }).tap();
 await measure("book");
 const dialog = page.getByRole("dialog");
-await dialog.getByRole("button").filter({ hasText: /20\d\d/ }).first().tap();
+await dialog.getByRole("button", { name: L ? /^מחר$/ : /^Tomorrow$/ }).tap();
+await dialog.getByRole("button", { name: /^09:00$/ }).tap();
+await dialog.getByRole("button", { name: L ? /^4 שעות$/ : /^4 hours$/ }).tap();
+await offscreen("later form");
+await shot("later-chips");
+// "Other date" opens the calendar and it must fit on screen.
+await dialog.getByRole("button", { name: L ? /^תאריך אחר$/ : /^Other date$/ }).tap();
 await offscreen("date picker open");
 await shot("datepicker");
-const tomorrow = new Date(Date.now() + 86400000).getDate();
-await page.getByRole("gridcell").getByText(String(tomorrow), { exact: true }).first().tap();
-await page.getByRole("button", { name: L ? /^אישור$/ : /^Apply$/ }).tap();
-// Touch screens get the phone's native time picker; set it like the wheel does.
-const startTime = dialog.locator('input[type="time"]').first();
-const endBefore = await dialog.locator('input[type="time"]').nth(1).inputValue();
-await startTime.fill("09:00");
-const endAfter = await dialog.locator('input[type="time"]').nth(1).inputValue();
-console.log(`native time picker: ${(await dialog.locator('input[type="time"]').count()) === 2 ? "PASS" : "FAIL"}; end moved with start: ${endBefore} -> ${endAfter}`);
-await shot("time-set");
+await page.getByRole("button", { name: L ? /^ביטול$/ : /^Cancel$/ }).last().tap(); // the calendar's, not the sheet's
 await dialog.getByText("Kia Picanto").tap();
 await shot("book-filled");
 await dialog.getByRole("button", { name: L ? /^להזמין$/ : /^Book$/ }).tap();
 await page.waitForTimeout(800);
-const booked = execSync(`docker exec ${db} psql -U postgres -tAc "select to_char(start_at at time zone 'Asia/Jerusalem','DD HH24:MI') from bookings b join cars c on c.id=b.car_id where c.name='Kia Picanto'"`).toString().trim();
-console.log("book tomorrow 09:00:", booked ? `PASS (${booked})` : "FAIL");
+const booked = execSync(`docker exec ${db} psql -U postgres -tAc "select to_char(start_at at time zone 'Asia/Jerusalem','DD HH24:MI') || '-' || to_char(end_at at time zone 'Asia/Jerusalem','HH24:MI') from bookings b join cars c on c.id=b.car_id where c.name='Kia Picanto'"`).toString().trim();
+const tomorrowDay = String(new Date(Date.now() + 86400000).getDate()).padStart(2, "0");
+console.log("book tomorrow 09:00-13:00 with chips:", booked === `${tomorrowDay} 09:00-13:00` ? `PASS (${booked})` : `FAIL (${booked || "nothing"})`);
 
 // 3. Repeating booking, touch only
 await page.getByRole("button", { name: L ? /^הזמנה חדשה$/ : /^New booking$/ }).tap();

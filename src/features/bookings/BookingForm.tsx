@@ -156,7 +156,7 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
                   {t("book.repeat")}
                 </Switch>
               ) : null}
-              {repeat ? <RepeatFields values={values} set={set} count={slots.length} /> : <WhenFields values={values} set={set} />}
+              {repeat ? <RepeatFields values={values} set={set} count={slots.length} /> : <WhenFields values={values} set={set} now={now} />}
             </>
           )}
 

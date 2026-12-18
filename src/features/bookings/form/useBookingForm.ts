@@ -18,6 +18,8 @@ export interface FormValues {
   startTime: Time;
   endDay: CalendarDate;
   endTime: Time;
+  /** "Later": show an exact end instead of the length chips. */
+  customEnd: boolean;
   repeat: boolean;
   weekdays: number[];
   untilDay: CalendarDate;
@@ -40,6 +42,7 @@ export function initialValues(opts: { booking?: Booking; car?: string; start?: s
   const start = opts.booking ? new Date(opts.booking.start_at) : opts.start ? new Date(opts.start) : ceilToStep(new Date());
   const end = opts.booking ? new Date(opts.booking.end_at) : opts.end ? new Date(opts.end) : new Date(start.getTime() + 2 * HOUR);
   const startDay = toCalendarDate(start);
+  const hours = (end.getTime() - start.getTime()) / HOUR;
   return {
     // A chosen start (schedule slot, Book again, editing) means "later".
     mode: opts.booking || opts.start ? "later" : "now",
@@ -49,6 +52,8 @@ export function initialValues(opts: { booking?: Booking; car?: string; start?: s
     startTime: toTime(start),
     endDay: toCalendarDate(end),
     endTime: toTime(end),
+    // An edited booking of odd length opens with its exact end showing.
+    customEnd: ![1, 2, 4].includes(hours) && !(end.getHours() === 22 && end.getMinutes() === 0),
     repeat: false,
     weekdays: [0, 1, 2, 3, 4], // Sun–Thu, the Israeli work week
     untilDay: startDay.add({ months: 1 }),

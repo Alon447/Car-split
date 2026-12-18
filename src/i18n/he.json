@@ -74,8 +74,6 @@
     "editTitle": "עריכת הזמנה",
     "starts": "התחלה",
     "ends": "סיום",
-    "from": "משעה",
-    "to": "עד שעה",
     "which": "איזה רכב?",
     "free": "פנוי",
     "takenBy": "תפוס על ידי {{name}} {{range}}",
@@ -99,7 +97,10 @@
     "occurrences": "{{count}} ימים",
     "startNow": "עכשיו",
     "startLater": "מאוחר יותר",
-    "takeNow": "לקחת עכשיו"
+    "takeNow": "לקחת עכשיו",
+    "day": "יום",
+    "startTime": "שעת התחלה",
+    "otherDate": "תאריך אחר"
   },
   "booking": {
     "title": "הזמנה",

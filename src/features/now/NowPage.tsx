@@ -48,7 +48,8 @@ export function NowPage() {
         {isLoading ? (
           <Skeleton className="h-56 rounded-3xl" />
         ) : cars?.length ? (
-          <Card>
+          // Capped on desktop so each car's button stays next to its name.
+          <Card className="lg:max-w-2xl">
             <ul className="flex flex-col divide-y divide-separator-border">
               {cars.map((car) => (
                 <CarRow key={car.id} car={car} status={getCarStatus(car.id, bookings, now)} people={people} meId={me.id} now={now} />
@@ -61,7 +62,7 @@ export function NowPage() {
 
         {myNext ? (
           <Section title={t("now.myNext")} bare>
-            <Card className="p-2">
+            <Card className="p-2 lg:max-w-2xl">
               <BookingRow booking={myNext} car={carById.get(myNext.car_id)} now={now} />
             </Card>
           </Section>

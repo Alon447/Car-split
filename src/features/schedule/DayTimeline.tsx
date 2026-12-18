@@ -5,7 +5,7 @@ import { useDirection } from "@/components/foundations/direction/direction";
 import { useLang } from "@/i18n/useLang";
 import { colorClasses } from "@/lib/colors";
 import type { Booking, Car, Profile } from "@/lib/supabase";
-import { HOUR, MINUTE, formatTimeRange } from "@/lib/time";
+import { HOUR, MINUTE, formatTime, formatTimeRange } from "@/lib/time";
 import { cx } from "@/utils/cx";
 import { endOf, startOf } from "@/features/bookings/availability";
 import { useSheet } from "@/features/bookings/sheets";
@@ -127,8 +127,9 @@ export function DayTimeline({ day, cars, bookings, people, now }: DayTimelinePro
                       {person ? <UserAvatar name={person.name} color={person.color} size="xs" /> : null}
                       <span className="flex min-w-0 flex-col leading-none">
                         <span className="truncate text-caption-1-semibold text-text-primary">{person?.name}</span>
-                        <span className="truncate text-caption-2-regular text-text-secondary tabular-nums">
-                          {formatTimeRange(startOf(b), endOf(b), locale)}
+                        {/* LTR box so a short block cuts the end ("16:34–18:…"), not the start, in Hebrew too. */}
+                        <span dir="ltr" className="max-w-full self-start truncate text-caption-2-regular text-text-secondary tabular-nums">
+                          {formatTime(startOf(b), locale)}–{formatTime(endOf(b), locale)}
                         </span>
                       </span>
                     </button>

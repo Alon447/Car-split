@@ -74,8 +74,6 @@
     "editTitle": "Edit booking",
     "starts": "Starts",
     "ends": "Ends",
-    "from": "From",
-    "to": "To",
     "which": "Which car?",
     "free": "Free",
     "takenBy": "Taken by {{name}} {{range}}",
@@ -99,7 +97,10 @@
     "occurrences": "{{count}} days",
     "startNow": "Now",
     "startLater": "Later",
-    "takeNow": "Take now"
+    "takeNow": "Take now",
+    "day": "Day",
+    "startTime": "Start time",
+    "otherDate": "Other date"
   },
   "booking": {
     "title": "Booking",
