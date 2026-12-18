@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { useTranslation } from "react-i18next";
 import { Time, type CalendarDate } from "@internationalized/date";
 import { addDays, differenceInCalendarDays, isSameDay, startOfDay } from "date-fns";
-import { Button } from "@/components/base/buttons/button";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
 import { ChoiceChip } from "@/components/app/ChoiceChip";
 import { useLang } from "@/i18n/useLang";
@@ -30,7 +29,7 @@ function ChipRow({ label, children, rowRef }: { label: string; children: ReactNo
 export function DayChips({ label, value, onChange, now, from }: { label: string; value: CalendarDate; onChange: (d: CalendarDate) => void; now: Date; from?: CalendarDate }) {
   const { t } = useTranslation();
   const { locale, dayLabels } = useLang();
-  const otherRef = useRef<HTMLButtonElement>(null);
+  const otherRef = useRef<HTMLSpanElement>(null);
   const [open, setOpen] = useState(false);
   const first = from ? calendarToDate(from) : startOfDay(now);
   const days = Array.from({ length: DAY_CHIPS }, (_, i) => addDays(first, i));
@@ -44,20 +43,12 @@ export function DayChips({ label, value, onChange, now, from }: { label: string;
           {[0, 1].includes(differenceInCalendarDays(d, now)) ? formatDay(d, locale, dayLabels, now) : formatWeekdayShort(d, locale)}
         </ChoiceChip>
       ))}
-      <button
-        ref={otherRef}
-        type="button"
-        aria-pressed={!inChips}
-        onClick={() => setOpen(true)}
-        className={
-          "tap flex h-8 shrink-0 items-center rounded-full border px-3 text-body-medium outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring " +
-          (inChips
-            ? "border-border-button-default bg-background-primary-default text-text-secondary"
-            : "border-accent-500 bg-pill-tab-blue-selected-background text-text-accent")
-        }
-      >
-        {inChips ? t("book.otherDate") : formatShortDate(picked, locale)}
-      </button>
+      {/* The calendar anchors to this wrapper; the chip inside looks like every other chip. */}
+      <span ref={otherRef} className="flex shrink-0">
+        <ChoiceChip active={!inChips} onClick={() => setOpen(true)}>
+          {inChips ? t("book.otherDate") : formatShortDate(picked, locale)}
+        </ChoiceChip>
+      </span>
       <DatePicker
         aria-label={label}
         value={value}
@@ -86,7 +77,14 @@ export function TimeChips({ label, day, value, onChange, after }: { label: strin
   const visible = slots.filter((s) => !after || combine(day, s) > after || s.compare(value) === 0);
 
   useEffect(() => {
-    rowRef.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+    // Scroll only this row. scrollIntoView() would also scroll the sheet around it sideways.
+    // Works in RTL too: a positive delta always moves the view toward the chip.
+    const row = rowRef.current;
+    const chip = row?.querySelector('[aria-pressed="true"]');
+    if (!row || !chip) return;
+    const r = row.getBoundingClientRect();
+    const c = chip.getBoundingClientRect();
+    row.scrollLeft += c.left + c.width / 2 - (r.left + r.width / 2);
   }, []); // once, when the row appears
 
   return (
@@ -157,8 +155,8 @@ export function LengthPicker({ values, set, from, end, multiDay, now }: {
 
 function LengthButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <Button size="small" className="tap" variant={active ? "ghost" : "secondary"} aria-pressed={active} onClick={onClick}>
+    <ChoiceChip active={active} onClick={onClick} className="w-full">
       {children}
-    </Button>
+    </ChoiceChip>
   );
 }

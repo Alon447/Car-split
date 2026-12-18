@@ -1,3 +1,15 @@
+# Car-split: read this first
+
+Project rules for any AI agent (Kiro loads these automatically; other tools should read them):
+
+- `.kiro/steering/product.md`: what the app does and its core rules
+- `.kiro/steering/tech.md`, `structure.md`: stack, commands, where code goes
+- `.kiro/steering/guidelines.md`: **every styling and accessibility guideline we follow, with sources** (WCAG 2.2, Apple HIG, Material 3, color rules)
+- `.kiro/steering/design.md`, `i18n.md`, `database.md`: app-specific UI, language and schema rules
+- `.kiro/skills/*/SKILL.md`: step-by-step procedures (checking the UI, migrations, translations)
+
+Before saying work is done: `npm run check`, and for UI changes the `checking-ui` skill.
+
 <!-- boardui:rules:start -->
 # BoardUI design rules
 

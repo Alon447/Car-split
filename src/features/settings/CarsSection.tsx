@@ -28,7 +28,7 @@ export function CarsSection() {
       <ul className="-my-1 flex flex-col">
         {cars.map((car) => (
           <li key={car.id} className="flex items-center gap-3 py-1.5">
-            <CarIcon color={car.color} />
+            <CarIcon />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-body-medium text-text-primary">{car.name}</span>
               {car.plate ? <bdi dir="ltr" className="truncate text-caption-1-regular text-text-tertiary">{car.plate}</bdi> : null}

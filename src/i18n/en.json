@@ -55,7 +55,9 @@
     "returnConfirm": "Return {{car}} now?",
     "returnConfirmText": "The car becomes free for everyone right away.",
     "book": "Book",
-    "thisWeek": "This week"
+    "thisWeek": "This week",
+    "cars": "Cars",
+    "noNext": "Nothing booked for you this week."
   },
   "take": {
     "howLong": "Until when?",
@@ -99,7 +101,9 @@
     "startTime": "Start time",
     "otherDate": "Other date",
     "endDay": "End day",
-    "endTime": "End time"
+    "endTime": "End time",
+    "endInPast": "The end can't be in the past.",
+    "alreadyFinished": "This booking already finished and can't be changed."
   },
   "booking": {
     "title": "Booking",

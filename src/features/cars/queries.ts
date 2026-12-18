@@ -12,8 +12,8 @@ export function useCars() {
 
 export function useSaveCar() {
   return useMutation({
-    mutationFn: async (input: { id?: string; name: string; plate: string; color: number }) => {
-      const row = { name: input.name.trim(), plate: input.plate.trim() || null, color: input.color };
+    mutationFn: async (input: { id?: string; name: string; plate: string }) => {
+      const row = { name: input.name.trim(), plate: input.plate.trim() || null };
       return input.id
         ? unwrap(await supabase.from("cars").update(row).eq("id", input.id))
         : unwrap(await supabase.from("cars").insert(row));

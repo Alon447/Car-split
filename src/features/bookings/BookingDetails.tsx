@@ -24,7 +24,7 @@ import { useSheet } from "./sheets";
 
 const PHASE = {
   in_progress: { color: "rose", label: "booking.inProgress" },
-  upcoming: { color: "blue", label: "booking.upcoming" },
+  upcoming: { color: "gray", label: "booking.upcoming" },
   past: { color: "neutral", label: "booking.past" },
 } as const;
 
@@ -95,7 +95,7 @@ function Details({ booking }: { booking: Booking }) {
       <DrawerHeader title={car?.name ?? t("booking.title")} closeLabel={t("common.close")} />
       <DrawerBody className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <CarIcon color={car?.color ?? 1} />
+          <CarIcon />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-headline-medium text-text-primary">{formatRange(startOf(booking), end, locale, dayLabels, now)}</span>
             {car?.plate ? <bdi dir="ltr" className="text-caption-1-regular text-text-tertiary">{car.plate}</bdi> : null}

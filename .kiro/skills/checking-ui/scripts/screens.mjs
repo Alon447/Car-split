@@ -15,7 +15,8 @@ const lang = process.argv[4] ?? "en";
 mkdirSync(".dev/shots", { recursive: true });
 
 const db = execSync('docker ps --format "{{.Names}}"').toString().split("\n").find((n) => n.includes("supabase_db")).trim();
-const sql = `delete from bookings; delete from booking_series;
+// Seeding in-progress bookings needs to skip the "no start in the past" trigger (local test DB only).
+const sql = `set session_replication_role = replica; delete from bookings; delete from booking_series;
 insert into bookings (car_id,user_id,start_at,end_at,note)
 select (select id from cars where name='Mazda 3'), (select id from profiles where name='Alon'), now() - interval '30 minutes', now() + interval '90 minutes', null
 union all select (select id from cars where name='Toyota Corolla'), (select id from profiles where name='Dana'), now() + interval '1 hour', now() + interval '4 hours', 'Gym'

@@ -24,7 +24,8 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title={t("settings.title")} />
-      <div className="flex flex-col gap-6">
+      {/* Forms and lists keep a readable width on desktop. */}
+      <div className="flex max-w-3xl flex-col gap-6">
         <Section title={t("settings.me")}>
           <div className="flex items-center gap-3">
             <UserAvatar name={me.name} color={me.color} size="xl" />

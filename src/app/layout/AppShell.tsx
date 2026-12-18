@@ -30,16 +30,17 @@ function Shell() {
     void syncPush(me.id, lang).catch(() => {});
   }, [me.id, lang]);
   return (
-    <div className="min-h-dvh bg-background-secondary-default lg:flex">
+    <div className="min-h-dvh bg-background-secondary-default md:flex">
       <SideNav />
-      <main className="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 pb-32 lg:max-w-5xl lg:px-8 lg:pb-12">
+      <main className="mx-auto w-full max-w-3xl min-w-0 flex-1 px-4 pb-32 md:px-8 md:pb-12 lg:max-w-6xl">
         <Outlet />
       </main>
+      {/* Phones only: on wider windows "New booking" sits in the side navigation. */}
       <Button
         size="medium"
         leadingIcon={RiAddLine}
         onClick={() => open({ kind: "book" })}
-        className="fixed bottom-20 end-4 z-30 h-12 rounded-full px-4 shadow-lg lg:bottom-8 lg:end-8"
+        className="fixed bottom-20 end-4 z-30 h-12 rounded-full px-4 shadow-lg md:hidden"
       >
         {t("nav.book")}
       </Button>

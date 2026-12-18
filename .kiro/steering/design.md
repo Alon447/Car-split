@@ -4,7 +4,7 @@ fileMatchPattern: ["src/**/*.tsx", "src/styles/**/*.css"]
 ---
 # Design
 
-The app is a family tool you open for five seconds to see "is a car free?". Quiet, plain, fast. BoardUI's rules (AGENTS.md) apply on top of this.
+The app is a family tool you open for five seconds to see "is a car free?". Quiet, plain, fast. BoardUI's rules (AGENTS.md) apply on top of this, and every rule here traces back to a source in `guidelines.md` (WCAG, Apple HIG, Material 3, …).
 
 ## Principles
 - **One primary action per place.** A car row has exactly one button that fits its state: Book (free), Return (yours), Details (someone else's). Don't add parallel paths to the same task.
@@ -19,9 +19,10 @@ The app is a family tool you open for five seconds to see "is a car free?". Quie
 - Errors say what happened and what to do; they don't apologize.
 
 ## Mechanics
-- Phones first: check 360 px and 390 px. Touch targets get the `tap` utility (44 px min on touch screens only).
+- Phones first, but check all three widths: 360/390 px (phone), 820 px (tablet rail), 1280 px (desktop sidebar). Layout per width is in `guidelines.md` → Layout. Touch targets get the `tap` utility (44 px min on touch screens only).
+- The selected state of any option is `ChoiceChip` (accent border + tint + `aria-pressed`). Filled blue `Button` is only for the one main action.
 - **One way to pick time, everywhere** (`features/bookings/form/pickers.tsx`): `DayChips` → `TimeChips` (30 min) → `LengthPicker` (1h / 2h / 4h / until 22:00 / Other). "Other" reveals an exact end made of the same day and time chips. Now, Later and Repeat all use these. Don't add native time inputs or BoardUI `TimeField`.
 - Don't move controls after a tap: a chip row scrolls to its selected chip once when it appears, never on selection.
-- Colors only through BoardUI tokens. Person/car colors through `colorClasses()` (`src/lib/colors.ts`). Accent text is `text-text-accent`. Dark-mode values live in `src/styles/app.css` (Material dark theme: #121212 page, lighter = higher, #e6e6e6 / #a3a3a3 text).
+- Colors only through tokens, one job each (palette in `src/styles/app.css`, rules in `guidelines.md` → Color). Person colors through `colorClasses()` (`src/lib/colors.ts`); cars are neutral (`CarIcon`); car status dots are `bg-car-available/soon/in-use`. Accent text is `text-text-accent`. Dark-mode values live in `src/styles/app.css` (Material dark theme: #121212 page, lighter = higher, #e6e6e6 / #a3a3a3 text).
 - RTL: logical utilities only (`ms/me/ps/pe/start/end`). Wrap times inside sentences with `ltr()` or `formatTimeRange()` from `src/lib/time.ts`; plates and codes in `<bdi dir="ltr">`.
 - Every clickable element shows the hand cursor (global rule in app.css); disabled shows not-allowed.

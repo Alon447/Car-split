@@ -61,7 +61,6 @@ export function DayTimeline({ day, cars, bookings, people, now }: DayTimelinePro
         <div className="h-8 border-b border-separator-border" />
         {cars.map((car) => (
           <div key={car.id} className="flex h-14 items-center gap-1.5 border-b border-separator-border px-2 last:border-b-0">
-            <span className={cx("size-2.5 shrink-0 rounded-full", colorClasses(car.color).solid)} aria-hidden />
             <span className="line-clamp-2 text-caption-1-medium text-text-primary">{car.name}</span>
           </div>
         ))}

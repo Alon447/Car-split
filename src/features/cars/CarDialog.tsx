@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
-import { ColorSwatches } from "@/components/app/ColorSwatches";
 import type { Car } from "@/lib/supabase";
 import { useSaveCar } from "./queries";
 
@@ -27,13 +26,12 @@ function CarForm({ car, onDone }: { car?: Car; onDone: () => void }) {
   const save = useSaveCar();
   const [name, setName] = useState(car?.name ?? "");
   const [plate, setPlate] = useState(car?.plate ?? "");
-  const [color, setColor] = useState(car?.color ?? 1);
   const [touched, setTouched] = useState(false);
 
   const submit = () => {
     setTouched(true);
     if (name.trim() === "") return;
-    save.mutate({ id: car?.id, name, plate, color }, { onSuccess: onDone });
+    save.mutate({ id: car?.id, name, plate }, { onSuccess: onDone });
   };
 
   return (
@@ -57,7 +55,6 @@ function CarForm({ car, onDone }: { car?: Car; onDone: () => void }) {
           errorMessage={t("settings.nameRequired")}
         />
         <Input label={t("settings.plate")} value={plate} onChange={setPlate} maxLength={20} inputDir="ltr" />
-        <ColorSwatches label={t("common.color")} value={color} onChange={setColor} />
       </ModalBody>
       <ModalFooter>
         <Button className="tap" variant="secondary" onClick={onDone}>

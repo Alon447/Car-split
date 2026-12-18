@@ -49,7 +49,7 @@ export function MyBookingsPage() {
   return (
     <>
       <PageHeader title={t("my.title")} />
-      <div className="flex flex-col gap-6">
+      <div className="flex max-w-3xl flex-col gap-6">
         {groups.in_progress.length ? <Section title={t("my.now")} bare>{list(groups.in_progress)}</Section> : null}
         {series.length ? (
           <Section title={t("my.repeating")} bare>
@@ -85,7 +85,7 @@ function SeriesRow({ series, car }: { series: Series; car?: Car }) {
 
   return (
     <div className="flex items-center gap-3 p-2">
-      <CarIcon color={car?.color ?? 1} />
+      <CarIcon />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1 truncate text-body-medium text-text-primary">
           {car?.name}

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/base/buttons/button";
+import { ChoiceChip } from "@/components/app/ChoiceChip";
 import { useLang } from "@/i18n/useLang";
 import { formatTimeRange, toTime } from "@/lib/time";
 import { endsNextDay } from "../series";
@@ -30,22 +30,13 @@ export function RepeatFields({ values, set, start, end, count, now }: RepeatFiel
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <span className="text-body-medium text-text-primary">{t("book.repeatOn")}</span>
+        {/* Same chip as every other choice in the form: selected = accent tint, not a filled button. */}
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("book.repeatOn")}>
-          {WEEKDAYS.map((d) => {
-            const on = values.weekdays.includes(d);
-            return (
-              <Button
-                key={d}
-                size="small"
-                variant={on ? "primary" : "secondary"}
-                aria-pressed={on}
-                onClick={() => toggleDay(d)}
-                className="tap min-w-10 rounded-full"
-              >
-                {t(`weekday.${d}`)}
-              </Button>
-            );
-          })}
+          {WEEKDAYS.map((d) => (
+            <ChoiceChip key={d} active={values.weekdays.includes(d)} onClick={() => toggleDay(d)}>
+              {t(`weekday.${d}`)}
+            </ChoiceChip>
+          ))}
         </div>
       </div>
 
@@ -53,7 +44,13 @@ export function RepeatFields({ values, set, start, end, count, now }: RepeatFiel
       <TimeChips label={t("book.startTime")} day={values.startDay} value={values.startTime} onChange={(startTime) => set({ startTime })} after={null} />
       <LengthPicker values={values} set={set} from={start} end={end} multiDay={false} now={now} />
 
-      <DayChips label={t("book.firstDay")} value={values.startDay} onChange={(startDay) => set({ startDay })} now={now} />
+      <DayChips
+        label={t("book.firstDay")}
+        value={values.startDay}
+        // The last day follows when the first day moves past it.
+        onChange={(startDay) => set(values.untilDay.compare(startDay) < 0 ? { startDay, untilDay: startDay.add({ months: 1 }) } : { startDay })}
+        now={now}
+      />
       <DayChips label={t("book.repeatUntil")} value={values.untilDay} onChange={(untilDay) => set({ untilDay })} now={now} from={values.startDay} />
 
       <Summary>

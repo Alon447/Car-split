@@ -31,12 +31,23 @@ export function maybe<T>({ data, error }: { data: T | null; error: unknown }): T
   return data;
 }
 
+const codeOf = (error: unknown) => (typeof error === "object" && error !== null ? (error as { code?: string }).code : undefined);
+
 export function isConflict(error: unknown): boolean {
-  return typeof error === "object" && error !== null && (error as { code?: string }).code === "23P01";
+  return codeOf(error) === "23P01";
 }
+
+/** Database errors (see supabase/migrations/*_booking_time_guards.sql) → what to tell the user. */
+const MESSAGES: Record<string, string> = {
+  "23P01": "common.conflict",
+  CS001: "book.inPast",
+  CS002: "book.endInPast",
+  CS003: "book.alreadyFinished",
+};
 
 /** Show a friendly toast for a failed write. */
 export function showError(error: unknown) {
   console.error(error);
-  toast.error(isConflict(error) ? i18n.t("common.conflict") : i18n.t("common.error"));
+  const key = MESSAGES[codeOf(error) ?? ""] ?? "common.error";
+  toast.error(i18n.t(key as "common.error"));
 }

@@ -11,5 +11,5 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-/** Desktop layout breakpoint (Tailwind `lg`). */
-export const useIsDesktop = () => useMediaQuery("(min-width: 1024px)");
+/** Wider than a phone (Tailwind `md`, 768px): side navigation, sheets open as a side panel. */
+export const useIsDesktop = () => useMediaQuery("(min-width: 768px)");

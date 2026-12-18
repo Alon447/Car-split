@@ -9,7 +9,7 @@ export function BottomTabs() {
   return (
     <nav
       aria-label="Main"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-separator-border bg-background-primary-default lg:hidden"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-separator-border bg-background-primary-default md:hidden"
     >
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {NAV_ITEMS.map((item) => (

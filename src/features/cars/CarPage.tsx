@@ -54,9 +54,9 @@ function CarDetails({ car, back }: { car: Car; back: React.ReactNode }) {
   return (
     <>
       <PageHeader title={car.name} leading={back} />
-      <div className="flex flex-col gap-6">
+      <div className="flex max-w-3xl flex-col gap-6">
         <Card className="flex items-center gap-3">
-          <CarIcon color={car.color} />
+          <CarIcon />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-headline-semibold text-text-primary">{car.name}</span>
             {car.plate ? <bdi dir="ltr" className="text-body-regular text-text-secondary">{car.plate}</bdi> : null}

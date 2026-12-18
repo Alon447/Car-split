@@ -55,7 +55,9 @@
     "returnConfirm": "להחזיר את {{car}} עכשיו?",
     "returnConfirmText": "הרכב יתפנה לכולם מיד.",
     "book": "להזמין",
-    "thisWeek": "השבוע"
+    "thisWeek": "השבוע",
+    "cars": "רכבים",
+    "noNext": "אין לך הזמנות השבוע."
   },
   "take": {
     "howLong": "עד מתי?",
@@ -99,7 +101,9 @@
     "startTime": "שעת התחלה",
     "otherDate": "תאריך אחר",
     "endDay": "יום סיום",
-    "endTime": "שעת סיום"
+    "endTime": "שעת סיום",
+    "endInPast": "אי אפשר לסיים בעבר.",
+    "alreadyFinished": "ההזמנה הזו כבר הסתיימה ואי אפשר לשנות אותה."
   },
   "booking": {
     "title": "הזמנה",

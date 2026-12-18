@@ -12,6 +12,42 @@
 }
 
 /* ---------------------------------------------------------------------------
+ * The palette. Every color has one job (WCAG 1.4.1: color never the only signal,
+ * and never two meanings). See .kiro/steering/guidelines.md → Color.
+ *   Neutrals (BoardUI)   ~90% of the screen: page, cards, text, borders.
+ *   Accent blue          actions, selection, focus, the "now" line. Nothing else.
+ *   Status               available = lime, booked soon = yellow, in use = rose. Car status only.
+ *   People 1–8           avatars and timeline blocks. Hues kept away from blue, lime,
+ *                        yellow and rose so a person never looks like a status or a button.
+ *                        Shades chosen for ≥ 4.5:1 with white initials (WCAG 1.4.3).
+ * Cars have no color of their own: they're told apart by name.
+ * ------------------------------------------------------------------------- */
+:root {
+  --app-car-available: var(--color-lime-600);
+  --app-car-soon: var(--color-amber-500);
+  --app-car-in-use: var(--color-rose-600);
+}
+.dark {
+  --app-car-available: var(--color-lime-400);
+  --app-car-soon: var(--color-amber-400);
+  --app-car-in-use: var(--color-rose-400);
+}
+@theme inline {
+  /* Status dots; the chips use BoardUI's status-lime/yellow/rose pairs, same hues. */
+  --color-car-available: var(--app-car-available);
+  --color-car-soon: var(--app-car-soon);
+  --color-car-in-use: var(--app-car-in-use);
+  --color-person-1: var(--color-teal-700);
+  --color-person-2: var(--color-orange-700);
+  --color-person-3: var(--color-pink-700);
+  --color-person-4: var(--color-sky-700);
+  --color-person-5: var(--color-violet-600);
+  --color-person-6: var(--color-indigo-600);
+  --color-person-7: var(--color-fuchsia-700);
+  --color-person-8: var(--color-slate-600);
+}
+
+/* ---------------------------------------------------------------------------
  * Dark mode, following Material Design's dark theme guidance:
  *  - a dark grey page (#121212), never pure black;
  *  - higher surfaces are lighter (page → sheet → card → input), shadows barely

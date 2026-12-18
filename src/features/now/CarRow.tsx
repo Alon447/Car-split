@@ -16,7 +16,7 @@ import { useSheet } from "@/features/bookings/sheets";
 import { cx } from "@/utils/cx";
 
 // Same hue in light and dark. In use always shows the holder's avatar instead.
-const DOT = { available: "bg-chart-2-active", soon: "bg-chart-8-active", in_use: "bg-foreground-icon-error" } as const;
+const DOT = { available: "bg-car-available", soon: "bg-car-soon", in_use: "bg-car-in-use" } as const;
 
 interface CarRowProps {
   car: Car;
@@ -55,7 +55,7 @@ export function CarRow({ car, status, people, meId, now }: CarRowProps) {
         to={status.kind === "in_use" ? { search: `?sheet=booking&id=${status.current.id}` } : `/cars/${car.id}`}
         className="tap flex min-w-0 flex-1 items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
-        <CarIcon color={car.color} />
+        <CarIcon />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-headline-semibold text-text-primary">{car.name}</span>
           {/* The holder's avatar, or a status dot. The words say the same, so color isn't the only signal. */}

@@ -119,6 +119,7 @@ await dialog.getByRole("button", { name: L ? /^להזמין$/ : /^Book$/ }).tap(
 await page.waitForTimeout(1000);
 const series = execSync(`docker exec ${db} psql -U postgres -tAc "select count(*) from bookings where series_id is not null"`).toString().trim();
 console.log("repeating booking:", Number(series) > 0 ? `PASS (${series} days)` : "FAIL");
+await shot("after-series");
 
 // 4. Booking details from My bookings, extend
 await page.getByRole("link", { name: L ? /ההזמנות שלי/ : /My bookings/ }).tap();
@@ -140,6 +141,12 @@ await page.touchscreen.tap(L ? 150 : width - 60, box.y + box.height / 2);
 await page.waitForTimeout(600);
 console.log("tap empty slot opens booking:", (await page.getByRole("dialog").count()) ? "PASS" : "FAIL");
 await shot("slot-tap");
+
+// WCAG 1.4.10 Reflow with real data on screen: the page itself must never scroll sideways.
+await page.goto(base + "/");
+await page.waitForTimeout(800);
+const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+console.log("page fits the screen with real bookings:", overflow <= 0 ? "PASS" : `FAIL (${overflow}px too wide)`);
 
 console.log(`\nTap targets under 44px (${small.size}):`);
 for (const [k, v] of small) console.log(`  ${v}  ${k}`);

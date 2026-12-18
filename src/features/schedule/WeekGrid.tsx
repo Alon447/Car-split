@@ -37,7 +37,6 @@ export function WeekGrid({ weekStart, cars, bookings, people, now }: WeekGridPro
         <span />
         {cars.map((car) => (
           <span key={car.id} className="flex min-w-0 items-center gap-1.5 border-s border-separator-border px-2 py-2">
-            <span className={cx("size-2.5 shrink-0 rounded-full", colorClasses(car.color).solid)} aria-hidden />
             <span className="truncate text-body-2-medium text-text-primary">{car.name}</span>
           </span>
         ))}

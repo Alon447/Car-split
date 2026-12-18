@@ -45,28 +45,36 @@ export function NowPage() {
       <p className="-mt-2 mb-5 px-0.5 text-body-regular text-text-secondary">{formatLongDate(now, locale)}</p>
 
       <div className="flex flex-col gap-6">
-        {isLoading ? (
-          <Skeleton className="h-56 rounded-3xl" />
-        ) : cars?.length ? (
-          // Capped on desktop so each car's button stays next to its name.
-          <Card className="lg:max-w-2xl">
-            <ul className="flex flex-col divide-y divide-separator-border">
-              {cars.map((car) => (
-                <CarRow key={car.id} car={car} status={getCarStatus(car.id, bookings, now)} people={people} meId={me.id} now={now} />
-              ))}
-            </ul>
-          </Card>
-        ) : (
-          <Card className="text-center text-body-regular text-text-secondary">{t("now.noCars")}</Card>
-        )}
+        {/* Phones: one column. Desktop: cars and your next booking side by side, the week below at full width. */}
+        {/* minmax(0, …): grid columns otherwise refuse to shrink below their text, and long status lines push the page sideways. */}
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+          <Section title={t("now.cars")} bare>
+            {isLoading ? (
+              <Skeleton className="h-56 rounded-3xl" />
+            ) : cars?.length ? (
+              <Card>
+                <ul className="flex flex-col divide-y divide-separator-border">
+                  {cars.map((car) => (
+                    <CarRow key={car.id} car={car} status={getCarStatus(car.id, bookings, now)} people={people} meId={me.id} now={now} />
+                  ))}
+                </ul>
+              </Card>
+            ) : (
+              <Card className="text-center text-body-regular text-text-secondary">{t("now.noCars")}</Card>
+            )}
+          </Section>
 
-        {myNext ? (
-          <Section title={t("now.myNext")} bare>
-            <Card className="p-2 lg:max-w-2xl">
-              <BookingRow booking={myNext} car={carById.get(myNext.car_id)} now={now} />
+          {/* On phones the empty state is skipped: the car list already says everything. */}
+          <Section title={t("now.myNext")} bare className={myNext ? undefined : "hidden lg:flex"}>
+            <Card className="p-2">
+              {myNext ? (
+                <BookingRow booking={myNext} car={carById.get(myNext.car_id)} now={now} />
+              ) : (
+                <p className="p-2 text-body-regular text-text-secondary">{t("now.noNext")}</p>
+              )}
             </Card>
           </Section>
-        ) : null}
+        </div>
 
         {cars?.length ? (
           <Section title={t("now.thisWeek")} bare>
