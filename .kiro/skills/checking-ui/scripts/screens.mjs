@@ -30,7 +30,7 @@ const browser = await chromium.launch({ channel: process.env.BROWSER ?? "msedge"
 for (const width of widths) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 360 ? 568 : 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, timezoneId: "Asia/Jerusalem" });
   const page = await ctx.newPage();
-  const base = "http://localhost:5173";
+  const base = "http://localhost:5174"; // `npm run dev:local` (local database), never the hosted project
   await page.goto(base + "/login");
   await page.evaluate(([t, l]) => {
     localStorage.clear();

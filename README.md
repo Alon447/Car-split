@@ -16,12 +16,21 @@ Needs Node 22.12+ and Docker Desktop (running).
 
 ```powershell
 npm install
-npm run db:start   # local Supabase in Docker; first run downloads images
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173, using the real Supabase project (.env.local)
 ```
 
-`.env.development.local` points `npm run dev` at the local database. It holds the
-key printed by `npm run db:start`, which is the same on every machine.
+`npm run dev` works on the real data, the same as the deployed app.
+
+For testing without touching real data, there is a local copy of Supabase in Docker:
+
+```powershell
+npm run db:start   # local Supabase in Docker; first run downloads images
+npm run dev:local  # http://localhost:5174, using the local database
+```
+
+`.env.development.local` points `npm run dev:local` at the local database. It holds the
+key printed by `npm run db:start`, which is the same on every machine. The UI check
+scripts in `.kiro/skills/checking-ui` only ever use port 5174.
 
 To test phone notifications locally, also run `npm run functions:serve` (needs
 `supabase/functions/.env`, see `supabase/functions/.env.example`).
@@ -48,8 +57,6 @@ npx supabase link --project-ref zkbqqpjkjxypbkvanxqm
 npx supabase db push   # creates the tables; there is no sample data in production
 ```
 
-To use the hosted database while developing, run `npm run dev:hosted`: it skips
-`.env.development.local` and reads `.env.local`.
 
 ### Turn on Google sign-in
 
@@ -92,7 +99,7 @@ Without these steps the app works normally, just without notifications.
 5. In the app, go to **Settings → Notifications** on each phone. On iPhone this only
    works from the Home Screen app (iOS 16.4 or later), not in Safari.
 
-Locally (`npm run dev`), the login page also shows test buttons that sign in as the
+With the local database (`npm run dev:local`), the login page also shows test buttons that sign in as the
 sample people (groups "Family" and "Work", from `supabase/local.sql`) or as a brand-new
 person. They exist only in development builds. Local sign-in codes arrive in Mailpit:
 <http://127.0.0.1:54324>.

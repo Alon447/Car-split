@@ -12,7 +12,8 @@ inclusion: always
 ## Commands
 | Command | Use |
 |---|---|
-| `npm run dev` | App at http://localhost:5173 (needs the local DB) |
+| `npm run dev` | App at http://localhost:5173 on the **real (hosted) Supabase project**, the user's default. Real data: don't run test scripts or reset anything against it |
+| `npm run dev:local` | App at http://localhost:5174 on the local Docker DB, with test sign-in buttons. Use this for development checks and the `checking-ui` scripts |
 | `npm run db:start` / `db:stop` | Local Supabase in Docker |
 | `npm run db:reset` | Rebuild local DB from migrations + seed + `supabase/local.sql` |
 | `npm run db:types` | Regenerate DB types after a schema change |

@@ -24,7 +24,7 @@ const ctx = await browser.newContext({
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
-const base = "http://localhost:5173";
+const base = "http://localhost:5174"; // `npm run dev:local` (local database), never the hosted project
 let n = 0;
 const shot = async (name) => {
   await page.waitForTimeout(500);

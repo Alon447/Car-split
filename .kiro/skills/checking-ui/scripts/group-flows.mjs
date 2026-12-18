@@ -11,7 +11,7 @@ const width = Number(process.argv[2] ?? 360);
 const lang = process.argv[3] ?? "en";
 const L = lang === "he";
 const T = (en, he) => (L ? he : en);
-const base = "http://localhost:5173";
+const base = "http://localhost:5174"; // `npm run dev:local` (local database), never the hosted project
 mkdirSync(".dev/shots", { recursive: true });
 
 const db = execSync('docker ps --format "{{.Names}}"').toString().split("\n").find((n) => n.includes("supabase_db")).trim();

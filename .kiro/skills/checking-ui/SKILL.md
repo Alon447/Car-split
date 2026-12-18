@@ -4,7 +4,7 @@ description: Visually checks Car-split screens on phone sizes in Hebrew/English 
 ---
 # Checking the UI
 
-Needs: Docker DB (`npm run db:start`), dev server (`npm run dev`, port 5173), and Edge installed (or `BROWSER=chrome`). Both scripts **replace the bookings in the local DB**, never point them at the hosted project.
+Needs: Docker DB (`npm run db:start`), the **local** dev server (`npm run dev:local`, port 5174; plain `npm run dev` uses the real Supabase project), and Edge installed (or `BROWSER=chrome`). The scripts **replace bookings, groups and test accounts in the local DB**, so they only ever talk to port 5174.
 
 ## 1. Touch flows (does it work?)
 Run from the repo root, once per language:

@@ -60,7 +60,7 @@ export function LoginPage() {
         </div>
         <EmailCodeForm />
       </div>
-      {/* Only against the local database (`npm run dev`), never in builds or `dev:hosted`. */}
+      {/* Only against the local database (`npm run dev:local`), never in builds or `npm run dev`. */}
       {import.meta.env.DEV && import.meta.env.MODE === "development" ? <DevSignIn /> : null}
     </AuthLayout>
   );

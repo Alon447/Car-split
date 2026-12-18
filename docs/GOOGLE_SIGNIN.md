@@ -60,8 +60,8 @@ Dashboard: <https://supabase.com/dashboard/project/zkbqqpjkjxypbkvanxqm>
 ## 5. Try it
 
 10. In `.env.local` the app already points at the hosted project. Once the database is pushed
-    (`npx supabase db push`), run `npm run dev:hosted` (the app on localhost, using the hosted
-    project instead of the local one) and tap **Continue with Google**.
+    (`npx supabase db push`), run `npm run dev` (the app on localhost, using the hosted
+    project) and tap **Continue with Google**.
 
 ## What users will see
 

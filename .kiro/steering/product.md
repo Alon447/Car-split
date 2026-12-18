@@ -19,7 +19,7 @@ Groups of people (a family, roommates, a team) share a few cars. It answers "whi
 - **Invites** are links `/join/<token>`: one live link per group, 7 days; "New link" revokes the old one (`create_invite`, `join_group`, `invite_info`). Signed out, the link is kept through sign-in (`pendingJoin.ts`).
 - Role and color are **per group** (`group_members`). **Members** see their groups' cars, bookings and people, book and change **their own** bookings, edit car notes, their name and their color, and can leave. **Admins** also edit anyone's bookings in the group, manage cars, rename the group, make invite links, change roles, remove people and delete the group. A group always keeps an admin (`CS021`). Leaving or being removed drops your upcoming bookings in that group.
 - The UI hides what you can't do; RLS and triggers enforce it (codes in `supabase/migrations/*_groups.sql`: CS011 admin only, CS020 invite expired, CS021 last admin, CS022 not in this group). Signed out, the database returns nothing (no `anon` policies). The Edge Function uses the service role and notifies only the booking's group.
-- Locally, the login page also shows **test sign-in buttons** (`DevSignIn.tsx`, only under `npm run dev`): sample people from `supabase/local.sql` (groups Family and Work) and "New person". Email codes arrive in Mailpit (http://127.0.0.1:54324).
+- Locally, the login page also shows **test sign-in buttons** (`DevSignIn.tsx`, only under `npm run dev:local`): sample people from `supabase/local.sql` (groups Family and Work) and "New person". Email codes arrive in Mailpit (http://127.0.0.1:54324).
 
 ## Next
 - Planned: fuel/mileage on return, calendar export. See `docs/IMPLEMENTATION.md` (Phases 10–11).
