@@ -14,7 +14,7 @@ import type { Booking } from "@/lib/supabase";
 import { MINUTE, formatRange, formatTime } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import { useCars } from "@/features/cars/queries";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
 import { useProfileMap } from "@/features/people/queries";
 import { bookingPhase, endOf, nextBookingAfter, startOf } from "./availability";
 import { useBooking, useBookingsInRange, useCreateBooking, useDeleteBooking, useDeleteSeries, useReturnBooking, useSeriesList, useUpdateBooking } from "./queries";

@@ -8,12 +8,19 @@ export const queryClient = new QueryClient({
   },
 });
 
+/**
+ * Group-scoped data puts the group id second (["cars", groupId]), so switching groups
+ * never shows another group's cache, and invalidating ["cars"] still hits every group.
+ */
 export const queryKeys = {
+  me: ["me"] as const,
+  groups: ["groups"] as const,
+  invite: ["invite"] as const,
   profiles: ["profiles"] as const,
   cars: ["cars"] as const,
   series: ["series"] as const,
   bookings: ["bookings"] as const,
-  bookingsInRange: (from: Date, to: Date) => ["bookings", from.toISOString(), to.toISOString()] as const,
+  bookingsInRange: (groupId: string, from: Date, to: Date) => ["bookings", groupId, from.toISOString(), to.toISOString()] as const,
 };
 
 /**
@@ -43,10 +50,13 @@ const MESSAGES: Record<string, string> = {
   CS001: "book.inPast",
   CS002: "book.endInPast",
   CS003: "book.alreadyFinished",
-  CS010: "errors.notFamily",
   CS011: "errors.adminOnly",
+  CS020: "errors.inviteExpired",
+  CS021: "errors.lastAdmin",
+  CS022: "errors.notInGroup",
   "42501": "errors.adminOnly", // row-level security refused the write
-  "23505": "errors.duplicate", // e.g. an email already used by another member
+  otp_expired: "login.codeWrong", // Supabase Auth: wrong or expired email code
+  over_email_send_rate_limit: "login.tooMany",
 };
 
 /** Show a friendly toast for a failed write. */

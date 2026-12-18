@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { maybe, queryClient, queryKeys, showError, unwrap } from "@/lib/query";
+import { useGroupId } from "@/features/groups/CurrentGroup";
 import { supabase, type Booking } from "@/lib/supabase";
 
 const refreshBookings = () =>
@@ -8,15 +9,17 @@ const refreshBookings = () =>
     queryClient.invalidateQueries({ queryKey: queryKeys.series }),
   ]);
 
-/** Bookings that overlap [from, to). */
+/** The current group's bookings that overlap [from, to). */
 export function useBookingsInRange(from: Date, to: Date) {
+  const groupId = useGroupId();
   return useQuery({
-    queryKey: queryKeys.bookingsInRange(from, to),
+    queryKey: queryKeys.bookingsInRange(groupId, from, to),
     queryFn: async () =>
       unwrap(
         await supabase
           .from("bookings")
           .select("*")
+          .eq("group_id", groupId)
           .lt("start_at", to.toISOString())
           .gt("end_at", from.toISOString())
           .order("start_at"),
@@ -33,15 +36,17 @@ export function useBooking(id: string | undefined) {
   });
 }
 
-/** One person's bookings from `from` onward (My bookings page). */
+/** One person's bookings in the current group from `from` onward (My bookings page). */
 export function useUserBookings(userId: string, from: Date) {
+  const groupId = useGroupId();
   return useQuery({
-    queryKey: [...queryKeys.bookings, "user", userId, from.toISOString()],
+    queryKey: [...queryKeys.bookings, groupId, "user", userId, from.toISOString()],
     queryFn: async () =>
       unwrap(
         await supabase
           .from("bookings")
           .select("*")
+          .eq("group_id", groupId)
           .eq("user_id", userId)
           .gt("end_at", from.toISOString())
           .order("start_at"),
@@ -50,9 +55,11 @@ export function useUserBookings(userId: string, from: Date) {
 }
 
 export function useSeriesList() {
+  const groupId = useGroupId();
   return useQuery({
-    queryKey: queryKeys.series,
-    queryFn: async () => unwrap(await supabase.from("booking_series").select("*").order("created_at")),
+    queryKey: [...queryKeys.series, groupId],
+    queryFn: async () =>
+      unwrap(await supabase.from("booking_series").select("*").eq("group_id", groupId).order("created_at")),
   });
 }
 
@@ -62,8 +69,10 @@ type BookingInput = Pick<Booking, "car_id" | "user_id" | "start_at" | "end_at"> 
 };
 
 export function useCreateBooking() {
+  const groupId = useGroupId();
   return useMutation({
-    mutationFn: async (input: BookingInput) => unwrap(await supabase.from("bookings").insert(input)),
+    // The database takes the group from the car anyway; sending it keeps the types simple.
+    mutationFn: async (input: BookingInput) => unwrap(await supabase.from("bookings").insert({ ...input, group_id: groupId })),
     onSettled: refreshBookings,
     onError: showError,
   });

@@ -6,8 +6,8 @@
     "now": "Now",
     "schedule": "Schedule",
     "my": "My bookings",
-    "settings": "Settings",
-    "book": "New booking"
+    "book": "New booking",
+    "group": "Group"
   },
   "common": {
     "save": "Save",
@@ -24,7 +24,6 @@
     "note": "Note",
     "notePlaceholder": "e.g. to grandma's",
     "name": "Name",
-    "color": "Color",
     "nextDay": "next day",
     "error": "Something went wrong. Please try again.",
     "conflict": "Someone just booked this car for that time.",
@@ -43,7 +42,7 @@
     "return": "Return",
     "details": "Details",
     "myNext": "Your next booking",
-    "noCars": "No cars yet. Add them in Settings.",
+    "noCars": "No cars yet.",
     "returned": "Car returned",
     "taken": "Enjoy the ride!",
     "returnConfirm": "Return {{car}} now?",
@@ -51,7 +50,9 @@
     "book": "Book",
     "thisWeek": "This week",
     "cars": "Cars",
-    "noNext": "Nothing booked for you this week."
+    "noNext": "Nothing booked for you this week.",
+    "addCar": "Add a car",
+    "noCarsMember": "No cars yet. Ask an admin of the group to add one."
   },
   "take": {
     "howLong": "Until when?",
@@ -155,12 +156,6 @@
     "me": "Me",
     "language": "Language",
     "theme": "Appearance",
-    "members": "Family members",
-    "addMember": "Add member",
-    "editMember": "Edit member",
-    "deleteMember": "Remove member",
-    "deleteMemberConfirm": "Remove {{name}}?",
-    "deleteMemberText": "All of {{name}}'s bookings are deleted too.",
     "cars": "Cars",
     "addCar": "Add car",
     "editCar": "Edit car",
@@ -175,11 +170,7 @@
     "installText": "iPhone: Share → Add to Home Screen. Android: menu → Install app.",
     "signOut": "Sign out",
     "signedInAs": "Signed in as",
-    "email": "Google email",
-    "emailHint": "The Gmail address they sign in with.",
-    "emailInvalid": "Enter an email address, like dana@gmail.com.",
-    "noEmail": "No email yet: can't sign in",
-    "notSignedIn": "hasn't signed in yet"
+    "editMe": "Edit your details"
   },
   "notifications": {
     "title": "Notifications",
@@ -200,16 +191,92 @@
     "6": "Sat"
   },
   "login": {
-    "subtitle": "Who has which family car, and when.",
+    "subtitle": "Share cars with family and friends: who has which car, and when.",
     "google": "Continue with Google",
-    "notFamily": "This Google account isn't part of the family. Ask a family admin to add your Gmail address in Settings, then try again.",
-    "notFamilyTitle": "Not part of the family yet",
-    "notFamilyText": "You're signed in as {{email}}, but that email isn't on the family list. Ask a family admin to add it in Settings.",
-    "otherAccount": "Use another account"
+    "or": "or",
+    "email": "Email",
+    "emailInvalid": "Enter an email address, like dana@gmail.com.",
+    "sendCode": "Email me a code",
+    "codeSent": "We sent a 6-digit code to",
+    "code": "Code",
+    "codeWrong": "That code is wrong or expired. Try again or send a new one.",
+    "signIn": "Sign in",
+    "otherEmail": "Use another email",
+    "resend": "Send a new code",
+    "tooMany": "Too many codes were sent. Wait a few minutes and try again.",
+    "failed": "Sign-in didn't work. Try again."
   },
   "errors": {
-    "notFamily": "This account isn't part of the family.",
-    "adminOnly": "Only a family admin can do that.",
-    "duplicate": "That is already used by someone else in the family."
+    "adminOnly": "Only an admin of the group can do that.",
+    "inviteExpired": "This invite link has expired or was replaced. Ask for a new one.",
+    "lastAdmin": "A group needs an admin. Make someone else admin first, or delete the group.",
+    "notInGroup": "That person isn't in this group."
+  },
+  "groups": {
+    "switch": "Switch group, now {{name}}",
+    "yourGroups": "Your groups",
+    "new": "New group",
+    "created": "Group created",
+    "rename": "Rename",
+    "name": "Group name",
+    "namePlaceholder": "e.g. Cohen family",
+    "create": "Create group"
+  },
+  "group": {
+    "title": "Group",
+    "askAdmin": "To invite someone, ask an admin of the group for the link.",
+    "leaveOrDelete": "Leave the group",
+    "leave": "Leave group",
+    "delete": "Delete group",
+    "leaveConfirm": "Leave {{group}}?",
+    "leaveText": "Your upcoming bookings in this group are cancelled. To come back, you need a new invite link.",
+    "deleteConfirm": "Delete {{group}}?",
+    "deleteText": "All its cars and bookings are deleted for everyone. This can't be undone.",
+    "members": "People ({{n}})",
+    "admin": "Admin",
+    "editMember": "Edit {{name}}",
+    "removeMember": "Remove {{name}}",
+    "removeConfirm": "Remove {{name}} from the group?",
+    "removeText": "{{name}}'s upcoming bookings in this group are cancelled.",
+    "remove": "Remove",
+    "colorHere": "Color in {{group}}",
+    "makeAdmin": "Admin: manages cars, people and the invite link"
+  },
+  "invite": {
+    "title": "Invite people",
+    "text": "Anyone with this link can join the group. It works for 7 days.",
+    "expires": "Works until {{day}}",
+    "share": "Share link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "reset": "New link",
+    "resetConfirm": "Make a new link?",
+    "resetText": "The current link stops working. People who already joined stay.",
+    "create": "Create invite link",
+    "shareText": "Join {{group}} on Car-split to book the cars."
+  },
+  "join": {
+    "join": "Join",
+    "notFound": "This invite link doesn't work",
+    "notFoundText": "Check that the whole link was copied, or ask for a new one.",
+    "expired": "This invite link has expired",
+    "expiredText": "Ask {{name}} for a new one.",
+    "anAdmin": "an admin of the group",
+    "alreadyIn": "You're already in {{group}}",
+    "open": "Open the group",
+    "invited": "{{name}} invited you to {{group}}",
+    "text": "You'll see the group's cars and can book them.",
+    "joined": "Welcome to {{group}}!",
+    "notNow": "Not now",
+    "toApp": "Go to the app"
+  },
+  "welcome": {
+    "title": "Hi {{name}}",
+    "text": "Car-split works in groups: a family, roommates or a team sharing cars.",
+    "create": "Start a group",
+    "haveLink": "Got an invite link?",
+    "link": "Invite link",
+    "linkHint": "Paste the link someone sent you.",
+    "linkInvalid": "That doesn't look like an invite link."
   }
 }

@@ -14,6 +14,12 @@ node .kiro/skills/checking-ui/scripts/touch-flows.mjs 390 he
 ```
 Every line must say `PASS`. `OFFSCREEN` means a sheet or popup leaves the screen. Fix it. The tap-target list shows controls under 44 px. New ones need the `tap` class.
 
+Then the sign-in and group flows, with several accounts at once (switch group, invite link, join, reset link, create a group, email code via Mailpit):
+```
+node .kiro/skills/checking-ui/scripts/group-flows.mjs 360 en
+node .kiro/skills/checking-ui/scripts/group-flows.mjs 390 he
+```
+
 If you changed a flow's labels or steps, update the script's selectors in the same change.
 
 ## 2. Screens (does it look right?)

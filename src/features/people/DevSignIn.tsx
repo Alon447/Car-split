@@ -4,19 +4,26 @@ import { showError } from "@/lib/query";
 
 /**
  * LOCAL DEVELOPMENT ONLY (rendered under `import.meta.env.DEV`, stripped from builds).
- * Signs in as a sample family member without Google: supabase/local.sql gives them
- * *.test emails, and the first click creates a password user, which the database
- * links to the profile exactly like a Google sign-in.
+ * Signs in as a sample person without Google or email: supabase/local.sql creates them
+ * as password users (<name>@family.test). "New person" makes a fresh account with no
+ * groups, to try the welcome screen and invite links.
  */
 const SAMPLE = ["Alon", "Dana", "Yossi", "Noa", "Itay"];
 const PASSWORD = "local-dev-only";
 
 async function signInAs(name: string) {
-  const email = `${name.toLowerCase()}@family.test`;
-  const first = await supabase.auth.signInWithPassword({ email, password: PASSWORD });
-  if (!first.error) return;
-  const created = await supabase.auth.signUp({ email, password: PASSWORD });
-  if (created.error) showError(created.error);
+  const { error } = await supabase.auth.signInWithPassword({ email: `${name.toLowerCase()}@family.test`, password: PASSWORD });
+  if (error) showError(error);
+}
+
+async function signUpNew() {
+  const id = Math.random().toString(36).slice(2, 7);
+  const { error } = await supabase.auth.signUp({
+    email: `new-${id}@family.test`,
+    password: PASSWORD,
+    options: { data: { name: `New ${id}` } },
+  });
+  if (error) showError(error);
 }
 
 export function DevSignIn() {
@@ -29,6 +36,9 @@ export function DevSignIn() {
             {name}
           </Button>
         ))}
+        <Button size="small" variant="secondary" className="tap" onClick={() => void signUpNew()}>
+          New person
+        </Button>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ import { Card, Section } from "@/components/app/Section";
 import type { Booking, Car, Series } from "@/lib/supabase";
 import { useNow } from "@/lib/useNow";
 import { useCars } from "@/features/cars/queries";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
 import { bookingPhase } from "./availability";
 import { BookingRow } from "./BookingRow";
 import { useDeleteSeries, useSeriesList, useUserBookings } from "./queries";

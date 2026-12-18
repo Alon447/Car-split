@@ -11,7 +11,7 @@ import type { Booking } from "@/lib/supabase";
 import { dateToSql, formatShortDate, timeToSql } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import { useCars } from "@/features/cars/queries";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
 import { useProfileMap } from "@/features/people/queries";
 import { CarPicker, useCarOptions } from "./form/CarPicker";
 import { NowFields } from "./form/NowFields";

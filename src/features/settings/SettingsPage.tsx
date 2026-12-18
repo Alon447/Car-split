@@ -7,12 +7,12 @@ import { LanguageSwitch } from "@/components/app/LanguageSwitch";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Section } from "@/components/app/Section";
 import { UserAvatar } from "@/components/app/UserAvatar";
-import { useCurrentUser, useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
+import { useCurrentUser } from "@/features/people/CurrentUser";
 import { MemberDialog } from "@/features/people/MemberDialog";
-import { CarsSection } from "./CarsSection";
-import { MembersSection } from "./MembersSection";
 import { NotificationsSection } from "./NotificationsSection";
 
+/** Personal settings: you, language, theme, notifications. Group things are on the Group page. */
 export function SettingsPage() {
   const { t } = useTranslation();
   const me = useMe();
@@ -53,16 +53,12 @@ export function SettingsPage() {
 
         <NotificationsSection />
 
-        <MembersSection />
-        <CarsSection />
-
         <Section title={t("settings.install")}>
           <p className="flex gap-2 text-body-regular text-text-secondary">
             <RiSmartphoneLine className="size-5 shrink-0 text-foreground-icon-secondary" aria-hidden />
             {t("settings.installText")}
           </p>
         </Section>
-
       </div>
     </>
   );

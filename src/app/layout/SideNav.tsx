@@ -4,7 +4,8 @@ import { RiAddLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useSheet } from "@/features/bookings/sheets";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
+import { GroupSwitcher } from "@/features/groups/GroupSwitcher";
 import { cx } from "@/utils/cx";
 import { NAV_ITEMS } from "./navItems";
 
@@ -24,6 +25,7 @@ export function SideNav() {
         <img src="/icon.svg" alt="" className="size-8 lg:size-7" />
         <span className="hidden text-headline-semibold text-text-primary lg:inline">{t("app.name")}</span>
       </div>
+      <GroupSwitcher className="-my-3 hidden self-start lg:inline-flex" />
 
       <Button leadingIcon={RiAddLine} onClick={() => open({ kind: "book" })} className="hidden w-full lg:inline-flex">
         {t("nav.book")}

@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "booking_series": {
                   Row: {
-                    "car_id": string,"created_at": string,"end_time": string,"ends_on": string,"id": string,"note": string | null,"start_time": string,"starts_on": string,"user_id": string,"weekdays": (number)[]
+                    "car_id": string,"created_at": string,"end_time": string,"ends_on": string,"group_id": string,"id": string,"note": string | null,"start_time": string,"starts_on": string,"user_id": string,"weekdays": (number)[]
                   }
                   ComputedFields: never
                   Insert: {
-                    "car_id": string,"created_at"?: string,"end_time": string,"ends_on": string,"id"?: string,"note"?: string | null,"start_time": string,"starts_on": string,"user_id": string,"weekdays": (number)[]
+                    "car_id": string,"created_at"?: string,"end_time": string,"ends_on": string,"group_id": string,"id"?: string,"note"?: string | null,"start_time": string,"starts_on": string,"user_id": string,"weekdays": (number)[]
                   }
                   Update: {
-                    "car_id"?: string,"created_at"?: string,"end_time"?: string,"ends_on"?: string,"id"?: string,"note"?: string | null,"start_time"?: string,"starts_on"?: string,"user_id"?: string,"weekdays"?: (number)[]
+                    "car_id"?: string,"created_at"?: string,"end_time"?: string,"ends_on"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"start_time"?: string,"starts_on"?: string,"user_id"?: string,"weekdays"?: (number)[]
                   }
                   Relationships: [
                     {
@@ -40,6 +40,12 @@ export type Database = {
       columns: ["car_id"]
 isOneToOne: false
       referencedRelation: "cars"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "booking_series_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "booking_series_user_id_fkey"
@@ -51,14 +57,14 @@ isOneToOne: false
                   ]
                 },"bookings": {
                   Row: {
-                    "car_id": string,"created_at": string,"end_at": string,"id": string,"note": string | null,"series_id": string | null,"start_at": string,"updated_at": string,"user_id": string
+                    "car_id": string,"created_at": string,"end_at": string,"group_id": string,"id": string,"note": string | null,"series_id": string | null,"start_at": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "car_id": string,"created_at"?: string,"end_at": string,"id"?: string,"note"?: string | null,"series_id"?: string | null,"start_at": string,"updated_at"?: string,"user_id": string
+                    "car_id": string,"created_at"?: string,"end_at": string,"group_id": string,"id"?: string,"note"?: string | null,"series_id"?: string | null,"start_at": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "car_id"?: string,"created_at"?: string,"end_at"?: string,"id"?: string,"note"?: string | null,"series_id"?: string | null,"start_at"?: string,"updated_at"?: string,"user_id"?: string
+                    "car_id"?: string,"created_at"?: string,"end_at"?: string,"group_id"?: string,"id"?: string,"note"?: string | null,"series_id"?: string | null,"start_at"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -66,6 +72,12 @@ isOneToOne: false
       columns: ["car_id"]
 isOneToOne: false
       referencedRelation: "cars"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bookings_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bookings_series_id_fkey"
@@ -83,17 +95,95 @@ isOneToOne: false
                   ]
                 },"cars": {
                   Row: {
-                    "color": number,"created_at": string,"id": string,"is_active": boolean,"name": string,"notes": string | null,"plate": string | null
+                    "created_at": string,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null,"plate": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: number,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null,"plate"?: string | null
+                    "created_at"?: string,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null,"plate"?: string | null
                   }
                   Update: {
-                    "color"?: number,"created_at"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null,"plate"?: string | null
+                    "created_at"?: string,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null,"plate"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "cars_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_invites": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"expires_at": string,"group_id": string,"id": string,"revoked_at": string | null,"token": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"group_id": string,"id"?: string,"revoked_at"?: string | null,"token"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"expires_at"?: string,"group_id"?: string,"id"?: string,"revoked_at"?: string | null,"token"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_invites_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "group_invites_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"group_members": {
+                  Row: {
+                    "color": number,"group_id": string,"joined_at": string,"profile_id": string,"role": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "color"?: number,"group_id": string,"joined_at"?: string,"profile_id": string,"role"?: string
+                  }
+                  Update: {
+                    "color"?: number,"group_id"?: string,"joined_at"?: string,"profile_id"?: string,"role"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "group_members_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"groups": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "groups_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"notify_log": {
                   Row: {
@@ -117,14 +207,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "auth_user_id": string | null,"color": number,"created_at": string,"email": string | null,"id": string,"name": string,"role": string
+                    "created_at": string,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "auth_user_id"?: string | null,"color"?: number,"created_at"?: string,"email"?: string | null,"id"?: string,"name": string,"role"?: string
+                    "created_at"?: string,"id": string,"name": string
                   }
                   Update: {
-                    "auth_user_id"?: string | null,"color"?: number,"created_at"?: string,"email"?: string | null,"id"?: string,"name"?: string,"role"?: string
+                    "created_at"?: string,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     
@@ -158,11 +248,23 @@ isOneToOne: false
             "archive_car":
 { Args: { "p_car_id": string }; Returns: undefined
                            },
+"create_group":
+{ Args: { "p_name": string }; Returns: string
+                           },
+"create_invite":
+{ Args: { "p_group_id": string }; Returns: Json
+                           },
 "create_series":
 { Args: { "p_car_id": string,"p_end_time": string,"p_ends_on": string,"p_note": string,"p_slots": Json,"p_start_time": string,"p_starts_on": string,"p_user_id": string,"p_weekdays": (number)[] }; Returns: Json
                            },
 "delete_series":
 { Args: { "p_series_id": string }; Returns: undefined
+                           },
+"invite_info":
+{ Args: { "p_token": string }; Returns: Json
+                           },
+"join_group":
+{ Args: { "p_token": string }; Returns: string
                            }
           }
           Enums: {

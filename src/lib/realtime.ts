@@ -3,16 +3,19 @@ import { queryClient, queryKeys } from "./query";
 import { supabase } from "./supabase";
 
 const TABLE_KEYS = {
-  profiles: queryKeys.profiles,
-  cars: queryKeys.cars,
-  booking_series: queryKeys.series,
-  bookings: queryKeys.bookings,
+  profiles: [queryKeys.profiles, queryKeys.me],
+  groups: [queryKeys.groups],
+  group_members: [queryKeys.profiles, queryKeys.groups],
+  cars: [queryKeys.cars],
+  booking_series: [queryKeys.series],
+  bookings: [queryKeys.bookings],
 } as const;
 
 /**
  * Any change made by anyone refreshes the matching queries on every open device.
- * Realtime only delivers rows the signed-in user may read (RLS), so this
- * (re)subscribes per account and does nothing when signed out.
+ * Realtime only delivers rows the signed-in user may read (RLS: their own groups),
+ * so this (re)subscribes per account and does nothing when signed out. Query keys
+ * carry the group id, so a change in another of your groups only costs a refetch.
  */
 export function useRealtimeSync(userId: string | undefined) {
   useEffect(() => {
@@ -21,9 +24,9 @@ export function useRealtimeSync(userId: string | undefined) {
 
     function subscribe() {
       const ch = supabase.channel("db-changes");
-      for (const [table, key] of Object.entries(TABLE_KEYS)) {
+      for (const [table, keys] of Object.entries(TABLE_KEYS)) {
         ch.on("postgres_changes", { event: "*", schema: "public", table }, () => {
-          void queryClient.invalidateQueries({ queryKey: key });
+          for (const key of keys) void queryClient.invalidateQueries({ queryKey: key });
         });
       }
       return ch.subscribe();

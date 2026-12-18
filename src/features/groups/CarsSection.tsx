@@ -8,7 +8,7 @@ import { Section } from "@/components/app/Section";
 import type { Car } from "@/lib/supabase";
 import { CarDialog } from "@/features/cars/CarDialog";
 import { useArchiveCar, useCars } from "@/features/cars/queries";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "./CurrentGroup";
 
 export function CarsSection() {
   const { t } = useTranslation();

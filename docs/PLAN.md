@@ -1,5 +1,9 @@
 # Car-split: plan
 
+> **Sign-in and members changed (18 Dec 2026):** the app is now generic. Anyone signs in with
+> Google or an email code and works in groups with invite links; the email allowlist below is gone.
+> See [GROUPS_PLAN.md](GROUPS_PLAN.md) and `.kiro/steering/product.md`. The booking parts still apply.
+
 A small web app (installable on phones) for a 5-person household sharing 3 cars.
 It answers three questions at a glance: which car is free right now, who has the
 taken ones and until when, and who needs a car later.

@@ -20,9 +20,7 @@ create table public.push_subscriptions (
 );
 create index push_subscriptions_profile_idx on public.push_subscriptions (profile_id);
 
-alter table public.push_subscriptions enable row level security;
--- TEMPORARY, like the other tables: replaced with "own rows only" in Phase 9.
-create policy family_access on public.push_subscriptions for all to anon, authenticated using (true) with check (true);
+alter table public.push_subscriptions enable row level security; -- "own rows only", in *_groups.sql
 
 -- Which reminders were already sent, so each goes out once.
 -- RLS on with no policies: only the Edge Function (service role) uses it.
@@ -57,7 +55,7 @@ begin
   );
 end $$;
 
--- A one-off booking: tell the rest of the family.
+-- A one-off booking: tell the rest of the group.
 -- Days created by a repeating booking are skipped; the series sends one message.
 create function private.on_booking_created() returns trigger
 language plpgsql security definer set search_path = '' as $$

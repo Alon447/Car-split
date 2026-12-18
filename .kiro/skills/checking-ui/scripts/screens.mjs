@@ -17,10 +17,13 @@ mkdirSync(".dev/shots", { recursive: true });
 const db = execSync('docker ps --format "{{.Names}}"').toString().split("\n").find((n) => n.includes("supabase_db")).trim();
 // Seeding in-progress bookings needs to skip the "no start in the past" trigger (local test DB only).
 const sql = `set session_replication_role = replica; delete from bookings; delete from booking_series;
-insert into bookings (car_id,user_id,start_at,end_at,note)
-select (select id from cars where name='Mazda 3'), (select id from profiles where name='Alon'), now() - interval '30 minutes', now() + interval '90 minutes', null
-union all select (select id from cars where name='Toyota Corolla'), (select id from profiles where name='Dana'), now() + interval '1 hour', now() + interval '4 hours', 'Gym'
-union all select (select id from cars where name='Kia Picanto'), (select id from profiles where name='Yossi'), now() - interval '2 hours', now() + interval '2 hours', null;`;
+insert into bookings (group_id,car_id,user_id,start_at,end_at,note)
+select c.group_id, c.id, p.id, s, e, note from (values
+  ('Mazda 3', 'Alon', now() - interval '30 minutes', now() + interval '90 minutes', null),
+  ('Toyota Corolla', 'Dana', now() + interval '1 hour', now() + interval '4 hours', 'Gym'),
+  ('Kia Picanto', 'Yossi', now() - interval '2 hours', now() + interval '2 hours', null)
+) v(car, person, s, e, note)
+join cars c on c.name = v.car join profiles p on p.name = v.person;`;
 execSync(`docker exec -i ${db} psql -U postgres`, { input: sql });
 
 const browser = await chromium.launch({ channel: process.env.BROWSER ?? "msedge", headless: true });

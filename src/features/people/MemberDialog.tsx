@@ -3,45 +3,60 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/base/buttons/button";
 import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
+import { Switch } from "@/components/base/switch/switch";
 import { ColorSwatches } from "@/components/app/ColorSwatches";
 import { UserAvatar } from "@/components/app/UserAvatar";
+import { useGroup, useMe } from "@/features/groups/CurrentGroup";
 import type { Profile } from "@/lib/supabase";
-import { useCurrentUser } from "./CurrentUser";
-import { isEmail, useSaveProfile } from "./queries";
+import { useSaveName, useUpdateMember } from "./queries";
 
 interface MemberDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Edit this member, or add a new one when omitted. */
   member?: Profile;
 }
 
+/**
+ * Edit a person in the current group.
+ * Yourself: your name (the same in every group) and your color here.
+ * Admins, for someone else: their color here and whether they're an admin.
+ */
 export function MemberDialog({ isOpen, onOpenChange, member }: MemberDialogProps) {
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
       {/* Remount the form on every open so it starts from the member's values. */}
-      {isOpen ? <MemberForm member={member} onDone={() => onOpenChange(false)} /> : null}
+      {isOpen && member ? <MemberForm member={member} onDone={() => onOpenChange(false)} /> : null}
     </Modal>
   );
 }
 
-function MemberForm({ member, onDone }: { member?: Profile; onDone: () => void }) {
+function MemberForm({ member, onDone }: { member: Profile; onDone: () => void }) {
   const { t } = useTranslation();
-  const { me } = useCurrentUser();
-  const save = useSaveProfile();
-  // The Google email decides who may sign in, so only admins see and change it.
-  const isAdmin = me?.role === "admin";
-  const [name, setName] = useState(member?.name ?? "");
-  const [color, setColor] = useState(member?.color ?? 1);
-  const [email, setEmail] = useState(member?.email ?? "");
+  const me = useMe();
+  const { group } = useGroup();
+  const saveName = useSaveName();
+  const update = useUpdateMember();
+  const isMe = member.id === me.id;
+  const canSetRole = me.role === "admin" && !isMe;
+  const [name, setName] = useState(member.name);
+  const [color, setColor] = useState(member.color);
+  const [admin, setAdmin] = useState(member.role === "admin");
   const [touched, setTouched] = useState(false);
-  const nameInvalid = touched && name.trim() === "";
-  const emailInvalid = touched && isAdmin && !isEmail(email);
+  const pending = saveName.isPending || update.isPending;
 
-  const submit = () => {
+  const submit = async () => {
     setTouched(true);
-    if (name.trim() === "" || (isAdmin && !isEmail(email))) return;
-    save.mutate({ id: member?.id, name, color, ...(isAdmin ? { email } : {}) }, { onSuccess: onDone });
+    if (isMe && name.trim() === "") return;
+    try {
+      if (isMe && name.trim() !== member.name) await saveName.mutateAsync({ id: member.id, name });
+      const role = canSetRole ? (admin ? "admin" : "member") : member.role;
+      if (color !== member.color || role !== member.role) {
+        await update.mutateAsync({ groupId: group.id, profileId: member.id, color, role });
+      }
+      onDone();
+    } catch {
+      // showError already told the user.
+    }
   };
 
   return (
@@ -49,43 +64,37 @@ function MemberForm({ member, onDone }: { member?: Profile; onDone: () => void }
       className="contents"
       onSubmit={(e) => {
         e.preventDefault();
-        submit();
+        void submit();
       }}
     >
-      <ModalHeader title={member ? t("settings.editMember") : t("settings.addMember")} closeLabel={t("common.close")} />
+      <ModalHeader title={isMe ? t("settings.editMe") : member.name} closeLabel={t("common.close")} />
       <ModalBody className="flex flex-col gap-4">
         <div className="flex justify-center">
-          <UserAvatar name={name || "?"} color={color} size="xl" />
+          <UserAvatar name={(isMe ? name : member.name) || "?"} color={color} size="xl" />
         </div>
-        <Input
-          label={t("common.name")}
-          value={name}
-          onChange={setName}
-          maxLength={40}
-          autoFocus
-          isInvalid={nameInvalid}
-          errorMessage={t("settings.nameRequired")}
-        />
-        {isAdmin ? (
+        {isMe ? (
           <Input
-            label={t("settings.email")}
-            hint={t("settings.emailHint")}
-            type="email"
-            autoComplete="off"
-            value={email}
-            onChange={setEmail}
-            maxLength={120}
-            isInvalid={emailInvalid}
-            errorMessage={t("settings.emailInvalid")}
+            label={t("common.name")}
+            value={name}
+            onChange={setName}
+            maxLength={40}
+            autoFocus
+            isInvalid={touched && name.trim() === ""}
+            errorMessage={t("settings.nameRequired")}
           />
         ) : null}
-        <ColorSwatches label={t("common.color")} value={color} onChange={setColor} />
+        <ColorSwatches label={t("group.colorHere", { group: group.name })} value={color} onChange={setColor} />
+        {canSetRole ? (
+          <Switch isSelected={admin} onChange={setAdmin} className="tap">
+            {t("group.makeAdmin")}
+          </Switch>
+        ) : null}
       </ModalBody>
       <ModalFooter>
         <Button className="tap" variant="secondary" onClick={onDone}>
           {t("common.cancel")}
         </Button>
-        <Button className="tap" type="submit" disabled={save.isPending}>
+        <Button className="tap" type="submit" disabled={pending}>
           {t("common.save")}
         </Button>
       </ModalFooter>

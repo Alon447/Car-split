@@ -18,7 +18,7 @@ interface Message {
   url: string;
   tag: string;
 }
-type Build = (lang: Lang) => Message;
+type Build = (lang: Lang, profileId: string) => Message;
 
 /** Send to every phone of these people, each in its own language. Dead subscriptions are removed. */
 async function sendTo(profileIds: string[], build: Build) {
@@ -30,7 +30,7 @@ async function sendTo(profileIds: string[], build: Build) {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
-          JSON.stringify(build(s.lang as Lang)),
+          JSON.stringify(build(s.lang as Lang, s.profile_id)),
           { TTL: 60 * 60 },
         );
         sent++;
@@ -44,19 +44,29 @@ async function sendTo(profileIds: string[], build: Build) {
   return sent;
 }
 
-async function everyoneExcept(profileId: string) {
-  const { data } = await db.from("profiles").select("id").neq("id", profileId);
-  return (data ?? []).map((p) => p.id);
+/** The rest of the group, and which of them are in more than one group (their title names the group). */
+async function othersInGroup(groupId: string, profileId: string) {
+  const { data } = await db.from("group_members").select("profile_id").eq("group_id", groupId).neq("profile_id", profileId);
+  const ids = (data ?? []).map((m) => m.profile_id as string);
+  const { data: all } = ids.length ? await db.from("group_members").select("profile_id").in("profile_id", ids) : { data: [] };
+  const count = new Map<string, number>();
+  for (const m of all ?? []) count.set(m.profile_id, (count.get(m.profile_id) ?? 0) + 1);
+  const several = new Set([...count].filter(([, n]) => n > 1).map(([id]) => id));
+  return { ids, several };
 }
 
+const titleFor = (car: string, group: string, several: Set<string>, profileId: string) =>
+  several.has(profileId) ? `${car} (${group})` : car;
+
 async function bookingCreated(bookingId: string) {
-  const { data: b } = await db.from("bookings").select("*, cars(name), profiles(name)").eq("id", bookingId).maybeSingle();
+  const { data: b } = await db.from("bookings").select("*, cars(name), profiles(name), groups(name)").eq("id", bookingId).maybeSingle();
   if (!b) return 0;
   const start = new Date(b.start_at);
   const end = new Date(b.end_at);
   const takenNow = start.getTime() <= Date.now() + 60_000;
-  return sendTo(await everyoneExcept(b.user_id), (lang) => ({
-    title: b.cars.name,
+  const { ids, several } = await othersInGroup(b.group_id, b.user_id);
+  return sendTo(ids, (lang, profileId) => ({
+    title: titleFor(b.cars.name, b.groups.name, several, profileId),
     body: takenNow ? messages.took(lang, b.profiles.name, end) : messages.booked(lang, b.profiles.name, start, end),
     url: `/?sheet=booking&id=${b.id}`,
     tag: `booking-${b.id}`,
@@ -64,10 +74,11 @@ async function bookingCreated(bookingId: string) {
 }
 
 async function seriesCreated(seriesId: string) {
-  const { data: s } = await db.from("booking_series").select("*, cars(name), profiles(name)").eq("id", seriesId).maybeSingle();
+  const { data: s } = await db.from("booking_series").select("*, cars(name), profiles(name), groups(name)").eq("id", seriesId).maybeSingle();
   if (!s) return 0;
-  return sendTo(await everyoneExcept(s.user_id), (lang) => ({
-    title: s.cars.name,
+  const { ids, several } = await othersInGroup(s.group_id, s.user_id);
+  return sendTo(ids, (lang, profileId) => ({
+    title: titleFor(s.cars.name, s.groups.name, several, profileId),
     body: messages.series(lang, s.profiles.name, s.weekdays, s.start_time, s.end_time, new Date(`${s.ends_on}T12:00:00Z`)),
     url: "/schedule",
     tag: `series-${s.id}`,

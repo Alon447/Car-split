@@ -1,17 +1,17 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { Session } from "@supabase/supabase-js";
-import { queryClient } from "@/lib/query";
-import { supabase, type Profile } from "@/lib/supabase";
-import { useProfiles } from "./queries";
+import { maybe, queryClient, queryKeys } from "@/lib/query";
+import { supabase } from "@/lib/supabase";
 
 /**
- * Who is signed in. `session` is the Supabase (Google) session; `me` is the
- * family member linked to it by email (see supabase/migrations/*_auth.sql).
- * A session without `me` means the account isn't (or is no longer) in the family.
+ * Who is signed in. `session` is the Supabase session (Google or email code);
+ * `profile` is their row in `profiles`, created by the database on first sign-in.
+ * Role and color are per group: see `useMe()` in features/groups/CurrentGroup.
  */
 interface CurrentUser {
   session: Session | null;
-  me: Profile | null;
+  profile: { id: string; name: string } | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
 }
@@ -36,13 +36,16 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const userId = session?.user.id;
-  const { data: profiles, isLoading: profilesLoading } = useProfiles(!!userId);
-  const me = profiles?.find((p) => p.auth_user_id === userId) ?? null;
+  const { data: profile, isLoading: profileLoading } = useQuery({
+    queryKey: [...queryKeys.me, userId],
+    enabled: !!userId,
+    queryFn: async () => maybe(await supabase.from("profiles").select("id, name").eq("id", userId!).maybeSingle()),
+  });
 
   const value: CurrentUser = {
     session,
-    me,
-    isLoading: sessionLoading || (!!userId && profilesLoading),
+    profile: profile ?? null,
+    isLoading: sessionLoading || (!!userId && profileLoading),
     signOut: async () => {
       await supabase.auth.signOut();
     },
@@ -54,11 +57,4 @@ export function useCurrentUser(): CurrentUser {
   const value = useContext(CurrentUserContext);
   if (!value) throw new Error("useCurrentUser must be used inside CurrentUserProvider");
   return value;
-}
-
-/** The signed-in family member. Only call below the route guard, where it is always set. */
-export function useMe(): Profile {
-  const { me } = useCurrentUser();
-  if (!me) throw new Error("No current user");
-  return me;
 }

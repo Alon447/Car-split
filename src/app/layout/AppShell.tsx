@@ -3,29 +3,40 @@ import { Navigate, Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { RiAddLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
-import { Spinner } from "@/components/base/spinner/spinner";
 import { BookingSheets } from "@/features/bookings/BookingSheets";
 import { useSheet } from "@/features/bookings/sheets";
-import { useCurrentUser, useMe } from "@/features/people/CurrentUser";
+import { GroupProvider, useMe } from "@/features/groups/CurrentGroup";
+import { useMyGroups } from "@/features/groups/queries";
+import { useCurrentUser } from "@/features/people/CurrentUser";
 import { useLang } from "@/i18n/useLang";
 import { syncPush } from "@/lib/push";
+import { useRealtimeSync } from "@/lib/realtime";
 import { BottomTabs } from "./BottomTabs";
+import { FullScreenSpinner } from "./FullScreenSpinner";
 import { SideNav } from "./SideNav";
 
-const NotFamilyPage = lazy(() => import("@/features/people/LoginPage").then((m) => ({ default: m.NotFamilyPage })));
+const WelcomePage = lazy(() => import("@/features/groups/WelcomePage").then((m) => ({ default: m.WelcomePage })));
 
-/** Route guard: signed out → /login; signed in but not a family member → explain. */
+/** Route guard: signed out → /login; in no group yet → welcome (create or join); else the app. */
 export function AppShell() {
-  const { session, me, isLoading } = useCurrentUser();
-  if (isLoading) return <FullScreenSpinner />;
-  if (!session) return <Navigate to="/login" replace />;
-  if (!me)
+  const { session, profile, isLoading } = useCurrentUser();
+  const userId = session?.user.id;
+  const groups = useMyGroups(userId);
+  useRealtimeSync(userId);
+
+  if (isLoading || (userId && groups.isLoading)) return <FullScreenSpinner />;
+  if (!session || !profile) return <Navigate to="/login" replace />;
+  if (!groups.data?.length)
     return (
       <Suspense fallback={<FullScreenSpinner />}>
-        <NotFamilyPage />
+        <WelcomePage />
       </Suspense>
     );
-  return <Shell />;
+  return (
+    <GroupProvider groups={groups.data}>
+      <Shell />
+    </GroupProvider>
+  );
 }
 
 function Shell() {
@@ -55,14 +66,6 @@ function Shell() {
       </Button>
       <BottomTabs />
       <BookingSheets />
-    </div>
-  );
-}
-
-export function FullScreenSpinner() {
-  return (
-    <div className="grid min-h-dvh place-items-center bg-background-secondary-default">
-      <Spinner size="lg" />
     </div>
   );
 }

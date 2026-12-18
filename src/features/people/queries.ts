@@ -1,14 +1,21 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useGroupId } from "@/features/groups/CurrentGroup";
 import { queryClient, queryKeys, showError, unwrap } from "@/lib/query";
-import { supabase, type Profile } from "@/lib/supabase";
+import { supabase, type Profile, type Role } from "@/lib/supabase";
 
-/** Everyone in the family. Only readable when signed in (RLS), so it waits for a session. */
-export function useProfiles(enabled = true) {
+/** Everyone in the current group, in the order they joined. */
+export function useProfiles() {
+  const groupId = useGroupId();
   return useQuery({
-    queryKey: queryKeys.profiles,
-    enabled,
-    // Name breaks ties: people added together (the seed) share a creation time.
-    queryFn: async () => unwrap(await supabase.from("profiles").select("*").order("created_at").order("name")),
+    queryKey: [...queryKeys.profiles, groupId],
+    queryFn: async (): Promise<Profile[]> => {
+      const rows = unwrap(
+        await supabase.from("group_members").select("role, color, joined_at, profiles(id, name)").eq("group_id", groupId),
+      );
+      return rows
+        .sort((a, b) => a.joined_at.localeCompare(b.joined_at) || (a.profiles?.name ?? "").localeCompare(b.profiles?.name ?? ""))
+        .flatMap((r) => (r.profiles ? [{ id: r.profiles.id, name: r.profiles.name, role: r.role as Role, color: r.color }] : []));
+    },
   });
 }
 
@@ -18,31 +25,39 @@ export function useProfileMap(): Map<string, Profile> {
   return new Map((data ?? []).map((p) => [p.id, p]));
 }
 
-/** Loose check, so typos are caught before an admin saves (WCAG 3.3.1). Google decides the rest. */
-export const isEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
-
-export function useSaveProfile() {
+/** Your name, the same in every group. */
+export function useSaveName() {
   return useMutation({
-    /** `email` only from admins: it is who may sign in as this person. */
-    mutationFn: async (input: { id?: string; name: string; color: number; email?: string }): Promise<Profile> => {
-      const row = {
-        name: input.name.trim(),
-        color: input.color,
-        ...(input.email !== undefined ? { email: input.email.trim().toLowerCase() || null } : {}),
-      };
-      const query = input.id
-        ? supabase.from("profiles").update(row).eq("id", input.id)
-        : supabase.from("profiles").insert(row);
-      return unwrap<Profile>(await query.select().single());
-    },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.profiles }),
+    mutationFn: async ({ id, name }: { id: string; name: string }) =>
+      unwrap(await supabase.from("profiles").update({ name: name.trim() }).eq("id", id)),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.me }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.profiles }),
+      ]),
     onError: showError,
   });
 }
 
-export function useDeleteProfile() {
+/** A member's color (theirs or an admin's choice) or role (admins). */
+export function useUpdateMember() {
   return useMutation({
-    mutationFn: async (id: string) => unwrap(await supabase.from("profiles").delete().eq("id", id)),
+    mutationFn: async ({ groupId, profileId, ...patch }: { groupId: string; profileId: string; role?: Role; color?: number }) =>
+      unwrap(await supabase.from("group_members").update(patch).eq("group_id", groupId).eq("profile_id", profileId)),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.profiles }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.groups }),
+      ]),
+    onError: showError,
+  });
+}
+
+/** Remove someone from the group, or leave it yourself. Their upcoming bookings there go too. */
+export function useRemoveMember() {
+  return useMutation({
+    mutationFn: async ({ groupId, profileId }: { groupId: string; profileId: string }) =>
+      unwrap(await supabase.from("group_members").delete().eq("group_id", groupId).eq("profile_id", profileId)),
     onSuccess: () => queryClient.invalidateQueries(),
     onError: showError,
   });

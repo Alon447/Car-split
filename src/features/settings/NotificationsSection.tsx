@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Switch } from "@/components/base/switch/switch";
 import { Section } from "@/components/app/Section";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
 import { useLang } from "@/i18n/useLang";
 import { disablePush, enablePush, getPushState, type PushState } from "@/lib/push";
 import { showError } from "@/lib/query";

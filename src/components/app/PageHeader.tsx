@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { UserAvatar } from "@/components/app/UserAvatar";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
 
 interface PageHeaderProps {
   title: ReactNode;

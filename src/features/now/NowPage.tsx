@@ -12,10 +12,12 @@ import { getCarStatus, startOf } from "@/features/bookings/availability";
 import { BookingRow } from "@/features/bookings/BookingRow";
 import { useBookingsInRange } from "@/features/bookings/queries";
 import { useCars } from "@/features/cars/queries";
-import { useMe } from "@/features/people/CurrentUser";
+import { useMe } from "@/features/groups/CurrentGroup";
+import { GroupSwitcher } from "@/features/groups/GroupSwitcher";
 import { useProfileMap } from "@/features/people/queries";
 import { DayTimeline } from "@/features/schedule/DayTimeline";
 import { CarRow } from "./CarRow";
+import { NoCars } from "./NoCars";
 
 const DAYS_AHEAD = 7;
 
@@ -42,7 +44,11 @@ export function NowPage() {
   return (
     <>
       <PageHeader title={t("now.greeting", { name: me.name })} />
-      <p className="-mt-2 mb-5 px-0.5 text-body-regular text-text-secondary">{formatLongDate(now, locale)}</p>
+      <div className="-mt-2 mb-5 flex min-w-0 flex-wrap items-center gap-x-2 text-body-regular text-text-secondary">
+        {/* Desktop shows the switcher in the sidebar. */}
+        <GroupSwitcher className="lg:hidden" />
+        <span>{formatLongDate(now, locale)}</span>
+      </div>
 
       <div className="flex flex-col gap-6">
         {/* Phones: one column. Desktop: cars and your next booking side by side, the week below at full width. */}
@@ -60,7 +66,7 @@ export function NowPage() {
                 </ul>
               </Card>
             ) : (
-              <Card className="text-center text-body-regular text-text-secondary">{t("now.noCars")}</Card>
+              <NoCars isAdmin={me.role === "admin"} />
             )}
           </Section>
 

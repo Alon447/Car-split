@@ -14,7 +14,21 @@ export const supabase = createClient<Database>(url, key, {
 });
 
 type Tables = Database["public"]["Tables"];
-export type Profile = Tables["profiles"]["Row"];
+export type Role = "admin" | "member";
+/** A person as seen in the current group: their name, plus their role and color there. */
+export interface Profile {
+  id: string;
+  name: string;
+  role: Role;
+  color: number;
+}
+/** A group you belong to, with your role and color in it. */
+export interface Group {
+  id: string;
+  name: string;
+  role: Role;
+  color: number;
+}
 export type Car = Tables["cars"]["Row"];
 export type Booking = Tables["bookings"]["Row"];
 export type Series = Tables["booking_series"]["Row"];

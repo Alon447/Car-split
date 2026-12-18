@@ -20,7 +20,7 @@ You run Car-split's checks and report results. You don't fix anything.
 Run in this order and keep going after a failure, so the report is complete:
 1. `npm run check` (typecheck, lint, i18n, build).
 2. The database rule checks from the `adding-migrations` skill (step 4). This needs the local DB.
-3. The touch flows from the `checking-ui` skill: `360 en` and `390 he`. This needs the dev server.
+3. The touch flows and group flows from the `checking-ui` skill (`touch-flows.mjs` and `group-flows.mjs`), each at `360 en` and `390 he`. This needs the dev server.
 
 If the DB or dev server isn't running, mark those steps "not run" and say which command starts them.
 
