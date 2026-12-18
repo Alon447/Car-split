@@ -3,6 +3,104 @@
 /* Inter has no Hebrew glyphs, so Hebrew text falls back to Heebo. */
 :root {
   --font-inter: "Inter Variable", "Heebo Variable";
+  --app-text-accent: var(--color-accent-600);
+}
+
+/* Accent-colored text (active tab, today). Lighter in dark mode for contrast. */
+@theme inline {
+  --color-text-accent: var(--app-text-accent);
+}
+
+/* ---------------------------------------------------------------------------
+ * Dark mode, following Material Design's dark theme guidance:
+ *  - a dark grey page (#121212), never pure black;
+ *  - higher surfaces are lighter (page → sheet → card → input), shadows barely
+ *    show on dark;
+ *  - off-white text (#e6e6e6) and #a3a3a3 secondary text, both above WCAG AA;
+ *  - faint white borders instead of grey lines;
+ *  - accents and status colors use lighter, less saturated shades.
+ * Overrides BoardUI's .dark tokens (theme.css), which this file loads after.
+ * ------------------------------------------------------------------------- */
+.dark {
+  /* Surfaces */
+  --color-background-secondary-default: #121212; /* page */
+  --color-background-full: #1c1c1c; /* sheets and dialogs */
+  --color-background-primary-default: #232323; /* cards, list rows, buttons */
+  --color-background-inner-default: #232323;
+  --color-background-primary-hover: #2a2a2a;
+  --color-background-primary-active: #303030;
+  --color-background-secondary-hover: #232323;
+  --color-background-tertiary-default: #2e2e2e; /* inputs, tracks */
+  --color-background-tertiary-hover: #363636;
+  --color-segmented-control-background: #121212;
+  --color-segmented-control-selected-background: #303030;
+
+  /* Text and icons */
+  --color-text-primary: #e6e6e6;
+  --color-text-secondary: #a3a3a3;
+  --color-text-tertiary: #8a8a8a;
+  --color-text-placeholder: #7a7a7a;
+  --color-foreground-icon-primary: #e6e6e6;
+  --color-foreground-icon-secondary: #a3a3a3;
+  --color-foreground-icon-tertiary: #8a8a8a;
+  --app-text-accent: var(--color-accent-300);
+
+  /* Borders */
+  --color-border-button-default: rgb(255 255 255 / 0.12);
+  --color-border-button-hover: rgb(255 255 255 / 0.2);
+  --color-border-button-active: rgb(255 255 255 / 0.28);
+  --color-border-checkbox-default: rgb(255 255 255 / 0.24);
+  --color-separator-border: rgb(255 255 255 / 0.08);
+  --color-border-table: rgb(255 255 255 / 0.08);
+
+  /* Status chips: light text on a tinted surface */
+  --color-status-lime-background: color-mix(in srgb, var(--color-lime-400) 16%, transparent);
+  --color-status-lime-text: var(--color-lime-300);
+  --color-status-rose-background: color-mix(in srgb, var(--color-rose-400) 16%, transparent);
+  --color-status-rose-text: var(--color-rose-300);
+  --color-status-yellow-background: color-mix(in srgb, var(--color-yellow-400) 16%, transparent);
+  --color-status-yellow-text: var(--color-yellow-200);
+  --color-status-blue-background: color-mix(in srgb, var(--color-blue-400) 16%, transparent);
+  --color-status-blue-text: var(--color-blue-300);
+
+  /* Selected states */
+  --color-pill-tab-blue-selected-background: color-mix(in srgb, var(--color-accent-400) 14%, transparent);
+  --color-button-ghost-background: color-mix(in srgb, var(--color-accent-400) 18%, transparent);
+  --color-button-ghost-hover: color-mix(in srgb, var(--color-accent-400) 26%, transparent);
+  --color-button-ghost-foreground: var(--color-accent-200);
+}
+
+/* Hand cursor on everything clickable. Tailwind v4 resets buttons to the
+ * default arrow. In the base layer, so a utility such as cursor-not-allowed
+ * still wins. */
+@layer base {
+  button:not(:disabled),
+  a[href],
+  summary,
+  label:has(input:not(:disabled)),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="radio"],
+  [role="switch"],
+  [role="checkbox"],
+  [role="option"],
+  [role="menuitem"],
+  [role="gridcell"] [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+/* Touch screens: grow small controls to Apple's 44px minimum tap size.
+ * Desktop keeps the compact BoardUI sizes. */
+@utility tap {
+  @media (pointer: coarse) {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
 }
 
 /* Leave room for the phone's home indicator under the bottom tab bar. */

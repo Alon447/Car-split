@@ -12,6 +12,7 @@ import { useState } from "react";
 import { MemberDialog } from "@/features/people/MemberDialog";
 import { CarsSection } from "./CarsSection";
 import { MembersSection } from "./MembersSection";
+import { NotificationsSection } from "./NotificationsSection";
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -28,14 +29,14 @@ export function SettingsPage() {
           <div className="flex items-center gap-3">
             <UserAvatar name={me.name} color={me.color} size="xl" />
             <span className="min-w-0 flex-1 truncate text-title-3-semibold text-text-primary">{me.name}</span>
-            <Button variant="secondary" size="small" onClick={() => setEditingMe(true)}>
+            <Button className="tap" variant="secondary" size="small" onClick={() => setEditingMe(true)}>
               {t("common.edit")}
             </Button>
           </div>
           <Button
             variant="secondary"
             leadingIcon={RiUserSharedLine}
-            className="mt-4 w-full"
+            className="tap mt-4 w-full"
             onClick={() => {
               setMe(null);
               navigate("/welcome");
@@ -53,6 +54,8 @@ export function SettingsPage() {
         <Section title={t("settings.theme")}>
           <ThemeToggle className="-m-2 w-[calc(100%+1rem)]" />
         </Section>
+
+        <NotificationsSection />
 
         <MembersSection />
         <CarsSection />

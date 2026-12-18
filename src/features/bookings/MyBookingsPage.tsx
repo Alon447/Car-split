@@ -4,7 +4,7 @@ import { RiDeleteBinLine, RiRepeatLine } from "@remixicon/react";
 import { addDays, startOfDay } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { AlertDialog } from "@/components/base/modal/modal";
-import { toast } from "@/components/base/toast/toast";
+import { toast } from "@/lib/toast";
 import { CarIcon } from "@/components/app/CarIcon";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Card, Section } from "@/components/app/Section";
@@ -66,7 +66,7 @@ export function MyBookingsPage() {
         ) : null}
         {groups.past.length ? (
           <div className="flex flex-col gap-2">
-            <Button variant="secondary" className="self-center" onClick={() => setShowPast((v) => !v)}>
+            <Button variant="secondary" className="tap self-center" onClick={() => setShowPast((v) => !v)}>
               {showPast ? t("my.hidePast") : t("my.showPast")}
             </Button>
             {showPast ? <Section title={t("my.past")} bare>{list(groups.past)}</Section> : null}
@@ -92,11 +92,11 @@ function SeriesRow({ series, car }: { series: Series; car?: Car }) {
           <RiRepeatLine className="size-4 shrink-0 text-foreground-icon-tertiary" aria-hidden />
         </span>
         <span className="text-body-regular text-text-secondary">
-          {days} · <bdi dir="ltr">{hours}</bdi>
+          {days}, <bdi dir="ltr">{hours}</bdi>
         </span>
         <span className="text-body-2-regular text-text-tertiary">{until}</span>
       </div>
-      <Button variant="secondary" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("booking.deleteSeries")} onClick={() => setConfirm(true)} />
+      <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("booking.deleteSeries")} onClick={() => setConfirm(true)} />
       <AlertDialog
         isOpen={confirm}
         onOpenChange={setConfirm}

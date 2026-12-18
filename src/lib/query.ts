@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
-import { toast } from "@/components/base/toast/toast";
 import i18n from "@/i18n";
+import { toast } from "./toast";
 
 export const queryClient = new QueryClient({
   defaultOptions: {

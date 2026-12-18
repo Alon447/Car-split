@@ -56,7 +56,10 @@ export function useSeriesList() {
   });
 }
 
-type BookingInput = Pick<Booking, "car_id" | "user_id" | "start_at" | "end_at"> & { note?: string | null };
+type BookingInput = Pick<Booking, "car_id" | "user_id" | "start_at" | "end_at"> & {
+  note?: string | null;
+  series_id?: string | null;
+};
 
 export function useCreateBooking() {
   return useMutation({

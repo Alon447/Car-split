@@ -5,11 +5,11 @@ import { addDays, startOfDay, startOfWeek } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { PageHeader } from "@/components/app/PageHeader";
+import { ChoiceChip } from "@/components/app/ChoiceChip";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
 import { formatDay, formatShortDate } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
-import { cx } from "@/utils/cx";
 import { useBookingsInRange } from "@/features/bookings/queries";
 import { useCars } from "@/features/cars/queries";
 import { useProfileMap, useProfiles } from "@/features/people/queries";
@@ -54,33 +54,37 @@ export function SchedulePage() {
               if (next) setView(next as View);
             }}
           >
-            <SegmentedControlItem id="day">{t("schedule.day")}</SegmentedControlItem>
-            <SegmentedControlItem id="week">{t("schedule.week")}</SegmentedControlItem>
+            <SegmentedControlItem id="day" className="tap">
+              {t("schedule.day")}
+            </SegmentedControlItem>
+            <SegmentedControlItem id="week" className="tap">
+              {t("schedule.week")}
+            </SegmentedControlItem>
           </SegmentedControl>
         }
       />
 
       <div className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftSLine} aria-label={t("schedule.prev")} onClick={() => step(-1)} />
+          <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftSLine} aria-label={t("schedule.prev")} onClick={() => step(-1)} />
           <span className="min-w-0 flex-1 truncate text-center text-headline-medium text-text-primary">{label}</span>
-          <Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowRightSLine} aria-label={t("schedule.next")} onClick={() => step(1)} />
+          <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowRightSLine} aria-label={t("schedule.next")} onClick={() => step(1)} />
           {now < from || now >= to ? (
-            <Button variant="secondary" size="small" onClick={() => setAnchor(startOfDay(new Date()))}>
+            <Button className="tap" variant="secondary" size="small" onClick={() => setAnchor(startOfDay(new Date()))}>
               {t("common.today")}
             </Button>
           ) : null}
         </div>
 
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t("schedule.everyone")}>
-          <FilterChip active={person === null} onClick={() => setPerson(null)}>
+          <ChoiceChip active={person === null} onClick={() => setPerson(null)}>
             {t("schedule.everyone")}
-          </FilterChip>
+          </ChoiceChip>
           {profiles.map((p) => (
-            <FilterChip key={p.id} active={person === p.id} onClick={() => setPerson(person === p.id ? null : p.id)}>
+            <ChoiceChip key={p.id} active={person === p.id} onClick={() => setPerson(person === p.id ? null : p.id)}>
               <UserAvatar name={p.name} color={p.color} size="xs" />
               {p.name}
-            </FilterChip>
+            </ChoiceChip>
           ))}
         </div>
 
@@ -92,25 +96,5 @@ export function SchedulePage() {
         {bookings.length === 0 ? <p className="text-center text-body-regular text-text-tertiary">{t("schedule.nothing")}</p> : null}
       </div>
     </>
-  );
-}
-
-function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cx(
-        "flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-body-medium outline-none transition-colors",
-        "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-        active
-          ? "border-accent-500 bg-pill-tab-blue-selected-background text-accent-600"
-          : "border-border-button-default bg-background-primary-default text-text-secondary hover:border-border-button-hover",
-        "has-[span[role=img]]:ps-1",
-      )}
-    >
-      {children}
-    </button>
   );
 }

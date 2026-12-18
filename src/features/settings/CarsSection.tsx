@@ -20,7 +20,7 @@ export function CarsSection() {
     <Section
       title={t("settings.cars")}
       action={
-        <Button variant="secondary" size="small" leadingIcon={RiAddLine} onClick={() => setEditing("new")}>
+        <Button className="tap" variant="secondary" size="small" leadingIcon={RiAddLine} onClick={() => setEditing("new")}>
           {t("common.add")}
         </Button>
       }
@@ -33,8 +33,8 @@ export function CarsSection() {
               <span className="truncate text-body-medium text-text-primary">{car.name}</span>
               {car.plate ? <bdi dir="ltr" className="truncate text-caption-1-regular text-text-tertiary">{car.plate}</bdi> : null}
             </span>
-            <Button variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editCar")} onClick={() => setEditing(car)} />
-            <Button variant="secondary" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("settings.archiveCar")} onClick={() => setRemoving(car)} />
+            <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editCar")} onClick={() => setEditing(car)} />
+            <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("settings.archiveCar")} onClick={() => setRemoving(car)} />
           </li>
         ))}
       </ul>

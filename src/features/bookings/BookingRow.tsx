@@ -29,7 +29,7 @@ export function BookingRow({ booking, car, person, now, showPerson }: BookingRow
     <button
       type="button"
       onClick={() => open({ kind: "booking", id: booking.id })}
-      className="flex w-full items-center gap-3 rounded-2xl p-2 text-start outline-none transition-colors hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+      className="tap flex w-full items-center gap-3 rounded-2xl p-2 text-start outline-none transition-colors hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
     >
       {showPerson && person ? (
         <UserAvatar name={person.name} color={person.color} size="lg" />
@@ -43,8 +43,8 @@ export function BookingRow({ booking, car, person, now, showPerson }: BookingRow
         </span>
         <span className="truncate text-body-regular text-text-secondary">
           {formatRange(startOf(booking), endOf(booking), locale, dayLabels, now)}
-          {booking.note ? ` · ${booking.note}` : ""}
         </span>
+        {booking.note ? <span className="truncate text-body-2-regular text-text-tertiary">{booking.note}</span> : null}
       </span>
       {phase === "in_progress" ? <Chip color="rose">{t("booking.inProgress")}</Chip> : null}
     </button>

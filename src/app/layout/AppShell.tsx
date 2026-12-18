@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navigate, Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { RiAddLine } from "@remixicon/react";
@@ -5,7 +6,9 @@ import { Button } from "@/components/base/buttons/button";
 import { Spinner } from "@/components/base/spinner/spinner";
 import { BookingSheets } from "@/features/bookings/BookingSheets";
 import { useSheet } from "@/features/bookings/sheets";
-import { useCurrentUser } from "@/features/people/CurrentUser";
+import { useCurrentUser, useMe } from "@/features/people/CurrentUser";
+import { useLang } from "@/i18n/useLang";
+import { syncPush } from "@/lib/push";
 import { BottomTabs } from "./BottomTabs";
 import { SideNav } from "./SideNav";
 
@@ -19,6 +22,13 @@ export function AppShell() {
 function Shell() {
   const { t } = useTranslation();
   const { open } = useSheet();
+  const me = useMe();
+  const { lang } = useLang();
+
+  // Notifications follow the person and language chosen on this device.
+  useEffect(() => {
+    void syncPush(me.id, lang).catch(() => {});
+  }, [me.id, lang]);
   return (
     <div className="min-h-dvh bg-background-secondary-default lg:flex">
       <SideNav />

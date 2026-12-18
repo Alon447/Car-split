@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RiArrowGoBackLine, RiDeleteBinLine, RiEditLine, RiRepeatLine } from "@remixicon/react";
+import { RiArrowGoBackLine, RiDeleteBinLine, RiEditLine, RiRepeatLine, RiRestartLine } from "@remixicon/react";
 import { Chip } from "@/components/base/badges/chip";
 import { Button } from "@/components/base/buttons/button";
 import { DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
 import { AlertDialog } from "@/components/base/modal/modal";
 import { Spinner } from "@/components/base/spinner/spinner";
-import { toast } from "@/components/base/toast/toast";
+import { toast } from "@/lib/toast";
 import { CarIcon } from "@/components/app/CarIcon";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
@@ -17,7 +17,7 @@ import { useCars } from "@/features/cars/queries";
 import { useMe } from "@/features/people/CurrentUser";
 import { useProfileMap } from "@/features/people/queries";
 import { bookingPhase, endOf, nextBookingAfter, startOf } from "./availability";
-import { useBooking, useBookingsInRange, useDeleteBooking, useDeleteSeries, useReturnBooking, useSeriesList, useUpdateBooking } from "./queries";
+import { useBooking, useBookingsInRange, useCreateBooking, useDeleteBooking, useDeleteSeries, useReturnBooking, useSeriesList, useUpdateBooking } from "./queries";
 import { useSeriesSummary } from "./SeriesSummary";
 import { Sheet } from "./Sheet";
 import { useSheet } from "./sheets";
@@ -67,6 +67,16 @@ function Details({ booking }: { booking: Booking }) {
 
   const update = useUpdateBooking();
   const remove = useDeleteBooking();
+  const create = useCreateBooking();
+
+  // Same car, same hours, on the next day that is still ahead.
+  const bookAgain = () => {
+    const start = startOf(booking);
+    const length = end.getTime() - start.getTime();
+    const next = new Date(start);
+    while (next <= now) next.setDate(next.getDate() + 1);
+    open({ kind: "book", car: booking.car_id, start: next.toISOString(), end: new Date(next.getTime() + length).toISOString() });
+  };
   const returnNow = useReturnBooking();
   const deleteSeries = useDeleteSeries();
   const [confirm, setConfirm] = useState<"cancel" | "series" | null>(null);
@@ -106,7 +116,7 @@ function Details({ booking }: { booking: Booking }) {
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="text-body-medium text-text-primary">{t("booking.partOfSeries")}</span>
               <span className="text-body-regular text-text-secondary">
-                {seriesText.days} · <bdi dir="ltr">{seriesText.hours}</bdi> · {seriesText.until}
+                {seriesText.days}, <bdi dir="ltr">{seriesText.hours}</bdi>, {seriesText.until}
               </span>
             </div>
           </div>
@@ -118,17 +128,17 @@ function Details({ booking }: { booking: Booking }) {
 
         {canEdit && phase === "in_progress" ? (
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" disabled={!canExtend(30) || update.isPending} onClick={() => extend(30)}>
+            <Button className="tap" variant="secondary" disabled={!canExtend(30) || update.isPending} onClick={() => extend(30)}>
               {t("booking.extend30")}
             </Button>
-            <Button variant="secondary" disabled={!canExtend(60) || update.isPending} onClick={() => extend(60)}>
+            <Button className="tap" variant="secondary" disabled={!canExtend(60) || update.isPending} onClick={() => extend(60)}>
               {t("booking.extend60")}
             </Button>
           </div>
         ) : null}
 
         {canEdit && series && me.id === series.user_id ? (
-          <Button variant="secondary" leadingIcon={RiDeleteBinLine} className="self-start" onClick={() => setConfirm("series")}>
+          <Button variant="secondary" leadingIcon={RiDeleteBinLine} className="tap self-start" onClick={() => setConfirm("series")}>
             {t("booking.deleteSeries")}
           </Button>
         ) : null}
@@ -138,15 +148,15 @@ function Details({ booking }: { booking: Booking }) {
         <DrawerFooter>
           {phase === "upcoming" ? (
             <>
-              <Button variant="secondary" leadingIcon={RiDeleteBinLine} onClick={() => setConfirm("cancel")}>
+              <Button className="tap" variant="secondary" leadingIcon={RiDeleteBinLine} onClick={() => setConfirm("cancel")}>
                 {t("booking.cancelBooking")}
               </Button>
-              <Button leadingIcon={RiEditLine} onClick={() => open({ kind: "edit", id: booking.id })}>
+              <Button className="tap" leadingIcon={RiEditLine} onClick={() => open({ kind: "edit", id: booking.id })}>
                 {t("common.edit")}
               </Button>
             </>
           ) : (
-            <Button
+            <Button className="tap"
               leadingIcon={RiArrowGoBackLine}
               disabled={returnNow.isPending}
               onClick={() =>
@@ -164,6 +174,14 @@ function Details({ booking }: { booking: Booking }) {
         </DrawerFooter>
       ) : null}
 
+      {phase === "past" ? (
+        <DrawerFooter>
+          <Button className="tap" leadingIcon={RiRestartLine} onClick={bookAgain}>
+            {t("booking.bookAgain")}
+          </Button>
+        </DrawerFooter>
+      ) : null}
+
       <AlertDialog
         isOpen={confirm === "cancel"}
         onOpenChange={(o) => !o && setConfirm(null)}
@@ -173,7 +191,11 @@ function Details({ booking }: { booking: Booking }) {
         cancelLabel={t("booking.keep")}
         onConfirm={() =>
           remove.mutateAsync(booking.id).then(() => {
-            toast.success(t("booking.cancelled"));
+            const { car_id, user_id, start_at, end_at, note, series_id } = booking;
+            toast.success(t("booking.cancelled"), {
+              duration: 8000,
+              actions: [{ label: t("common.undo"), onClick: () => create.mutate({ car_id, user_id, start_at, end_at, note, series_id }) }],
+            });
             close();
           })
         }

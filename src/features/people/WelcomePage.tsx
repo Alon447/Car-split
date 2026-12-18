@@ -42,7 +42,7 @@ export function WelcomePage() {
             <button
               type="button"
               onClick={() => pick(p.id)}
-              className="flex w-full flex-col items-center gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card outline-none transition-colors hover:border-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="tap flex w-full flex-col items-center gap-3 rounded-3xl border border-border-button-default bg-background-primary-default p-5 shadow-card outline-none transition-colors hover:border-border-button-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               <UserAvatar name={p.name} color={p.color} size="xl" />
               <span className="w-full truncate text-headline-medium text-text-primary">{p.name}</span>
@@ -51,7 +51,7 @@ export function WelcomePage() {
         ))}
       </ul>
 
-      <Button variant="secondary" leadingIcon={RiAddLine} className="mt-6" onClick={() => setAdding(true)}>
+      <Button variant="secondary" leadingIcon={RiAddLine} className="tap mt-6" onClick={() => setAdding(true)}>
         {t("welcome.addFirst")}
       </Button>
       <MemberDialog isOpen={adding} onOpenChange={setAdding} onSaved={(m) => pick(m.id)} />

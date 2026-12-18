@@ -22,7 +22,7 @@ export function MembersSection() {
     <Section
       title={t("settings.members")}
       action={
-        <Button variant="secondary" size="small" leadingIcon={RiAddLine} onClick={() => setEditing("new")}>
+        <Button className="tap" variant="secondary" size="small" leadingIcon={RiAddLine} onClick={() => setEditing("new")}>
           {t("common.add")}
         </Button>
       }
@@ -32,8 +32,8 @@ export function MembersSection() {
           <li key={p.id} className="flex items-center gap-3 py-1.5">
             <UserAvatar name={p.name} color={p.color} size="lg" />
             <span className="min-w-0 flex-1 truncate text-body-medium text-text-primary">{p.name}</span>
-            <Button variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editMember")} onClick={() => setEditing(p)} />
-            <Button
+            <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editMember")} onClick={() => setEditing(p)} />
+            <Button className="tap"
               variant="secondary"
               size="small"
               iconOnly

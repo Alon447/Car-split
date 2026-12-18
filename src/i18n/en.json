@@ -1,11 +1,13 @@
 {
-  "app": { "name": "Car-split" },
+  "app": {
+    "name": "Car-split"
+  },
   "nav": {
     "now": "Now",
     "schedule": "Schedule",
     "my": "My bookings",
     "settings": "Settings",
-    "book": "Book"
+    "book": "New booking"
   },
   "common": {
     "save": "Save",
@@ -18,17 +20,15 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
-    "loading": "Loading…",
     "you": "You",
     "note": "Note",
     "notePlaceholder": "e.g. to grandma's",
-    "optional": "Optional",
     "name": "Name",
     "color": "Color",
     "nextDay": "next day",
     "error": "Something went wrong. Please try again.",
     "conflict": "Someone just booked this car for that time.",
-    "saved": "Saved"
+    "undo": "Undo"
   },
   "welcome": {
     "title": "Who are you?",
@@ -41,27 +41,23 @@
     "inUse": "In use",
     "soon": "Booked soon",
     "freeAllDay": "Free, nothing booked this week",
-    "freeUntil": "Free until {{time}}",
     "freeUntilBy": "Free until {{time}} ({{name}})",
-    "usedBy": "{{name}} · until {{time}}"
+    "usedBy": "{{name}}, until {{time}}"
   },
   "now": {
-    "title": "Now",
     "greeting": "Hi {{name}}",
-    "takeNow": "Take now",
     "return": "Return",
-    "extend": "Extend",
     "details": "Details",
     "myNext": "Your next booking",
-    "todayTimeline": "Today",
     "noCars": "No cars yet. Add them in Settings.",
     "returned": "Car returned",
     "taken": "Enjoy the ride!",
     "returnConfirm": "Return {{car}} now?",
-    "returnConfirmText": "The car becomes free for everyone right away."
+    "returnConfirmText": "The car becomes free for everyone right away.",
+    "book": "Book",
+    "thisWeek": "This week"
   },
   "take": {
-    "title": "Take {{car}}",
     "howLong": "Until when?",
     "h1": "1 hour",
     "h2": "2 hours",
@@ -71,14 +67,13 @@
     "endTime": "Return by",
     "conflict": "Booked by {{name}} from {{time}}.",
     "useTime": "Return by {{time}}",
-    "confirm": "Take it"
+    "returnBy": "Back by {{time}}"
   },
   "book": {
     "newTitle": "New booking",
     "editTitle": "Edit booking",
     "starts": "Starts",
     "ends": "Ends",
-    "date": "Date",
     "from": "From",
     "to": "To",
     "which": "Which car?",
@@ -101,13 +96,13 @@
     "clashes": "Taken on {{clash}} of {{count}} days",
     "seriesCreated": "Created {{created}} bookings",
     "seriesSkipped": "Skipped {{count}} days that were already taken: {{days}}",
-    "occurrences": "{{count}} days"
+    "occurrences": "{{count}} days",
+    "startNow": "Now",
+    "startLater": "Later",
+    "takeNow": "Take now"
   },
   "booking": {
     "title": "Booking",
-    "car": "Car",
-    "who": "Who",
-    "when": "When",
     "inProgress": "In progress",
     "upcoming": "Upcoming",
     "past": "Finished",
@@ -126,7 +121,8 @@
     "deleteSeries": "Delete repeating booking",
     "deleteSeriesConfirm": "Delete the whole repeating booking?",
     "deleteSeriesText": "All of its days that haven't started yet are removed. Days already in progress or finished stay.",
-    "seriesDeleted": "Repeating booking deleted"
+    "seriesDeleted": "Repeating booking deleted",
+    "bookAgain": "Book again"
   },
   "schedule": {
     "title": "Schedule",
@@ -149,8 +145,6 @@
     "until": "until {{date}}"
   },
   "car": {
-    "status": "Status",
-    "plate": "Plate",
     "notes": "Notes",
     "notesPlaceholder": "Fuel level, service dates, anything useful",
     "upcoming": "Upcoming bookings",
@@ -183,6 +177,15 @@
     "install": "Install on your phone",
     "installText": "iPhone: Share → Add to Home Screen. Android: menu → Install app.",
     "noLoginNote": "There is no login yet, so anyone with this link can make changes. Google sign-in comes later."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "toggle": "Notifications on this phone",
+    "needsInstall": "On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then open it from there.",
+    "blocked": "Notifications are blocked for this site. Allow them in the browser or phone settings.",
+    "whatBooked": "When someone books or takes a car",
+    "whatStart": "15 minutes before your booking starts",
+    "whatEnd": "15 minutes before your booking ends"
   },
   "weekday": {
     "0": "Sun",

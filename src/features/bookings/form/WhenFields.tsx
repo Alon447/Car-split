@@ -1,8 +1,9 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { today, getLocalTimeZone } from "@internationalized/date";
+import { today, getLocalTimeZone, type CalendarDate, type Time } from "@internationalized/date";
 import { Button } from "@/components/base/buttons/button";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
-import { TimeField } from "@/components/base/time-field/time-field";
+import { TimeInput } from "@/components/app/TimeInput";
 import { HOUR, combine, toCalendarDate, toTime } from "@/lib/time";
 import type { FormValues } from "./useBookingForm";
 
@@ -16,11 +17,15 @@ export function WhenFields({ values, set }: WhenFieldsProps) {
   const { t } = useTranslation();
   const minDay = today(getLocalTimeZone());
   const start = combine(values.startDay, values.startTime);
+  const duration = combine(values.endDay, values.endTime).getTime() - start.getTime();
 
-  const setEndAfter = (hours: number) => {
-    const end = new Date(start.getTime() + hours * HOUR);
-    set({ endDay: toCalendarDate(end), endTime: toTime(end) });
+  const endAt = (newStart: Date, ms: number) => {
+    const end = new Date(newStart.getTime() + ms);
+    return { endDay: toCalendarDate(end), endTime: toTime(end) };
   };
+  // Moving the start keeps the booking's length, so 9:00 → 11:00 becomes 10:00 → 12:00.
+  const moveStart = (day: CalendarDate, time: Time) =>
+    set({ startDay: day, startTime: time, ...endAt(combine(day, time), duration > 0 ? duration : 2 * HOUR) });
 
   return (
     <div className="flex flex-col gap-3">
@@ -29,15 +34,10 @@ export function WhenFields({ values, set }: WhenFieldsProps) {
           aria-label={t("book.starts")}
           value={values.startDay}
           minValue={minDay}
-          onChange={(day) => {
-            if (!day) return;
-            // Move the end by the same number of days, keeping the duration.
-            const shift = day.compare(values.startDay);
-            set({ startDay: day, endDay: values.endDay.add({ days: shift }) });
-          }}
-          className="w-full"
+          onChange={(day) => day && moveStart(day, values.startTime)}
+          className="tap w-full"
         />
-        <TimeField aria-label={t("book.from")} value={values.startTime} onChange={(v) => v && set({ startTime: v })} hourCycle={24} />
+        <TimeInput aria-label={t("book.from")} value={values.startTime} onChange={(time) => moveStart(values.startDay, time)} />
       </Row>
       <Row label={t("book.ends")}>
         <DatePicker
@@ -45,13 +45,13 @@ export function WhenFields({ values, set }: WhenFieldsProps) {
           value={values.endDay}
           minValue={values.startDay}
           onChange={(day) => day && set({ endDay: day })}
-          className="w-full"
+          className="tap w-full"
         />
-        <TimeField aria-label={t("book.to")} value={values.endTime} onChange={(v) => v && set({ endTime: v })} hourCycle={24} />
+        <TimeInput aria-label={t("book.to")} value={values.endTime} onChange={(endTime) => set({ endTime })} />
       </Row>
       <div className="flex flex-wrap gap-2">
         {[1, 2, 4].map((h) => (
-          <Button key={h} size="small" variant="secondary" onClick={() => setEndAfter(h)}>
+          <Button key={h} size="small" variant="secondary" className="tap" onClick={() => set(endAt(start, h * HOUR))}>
             <bdi dir="ltr">+{h}h</bdi>
           </Button>
         ))}
@@ -60,7 +60,7 @@ export function WhenFields({ values, set }: WhenFieldsProps) {
   );
 }
 
-export function Row({ label, children }: { label: string; children: React.ReactNode }) {
+export function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-body-medium text-text-primary">{label}</span>

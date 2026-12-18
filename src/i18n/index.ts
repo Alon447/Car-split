@@ -10,9 +10,9 @@ const STORAGE_KEY = "i18nextLng";
 /** BCP 47 locale used for Intl formatting and React Aria. 24-hour clock, day-first dates. */
 export const LOCALES: Record<Lang, string> = { en: "en-GB", he: "he-IL" };
 
+/** Hebrew unless this device chose English in Settings. */
 function detect(): Lang {
-  const saved = localStorage.getItem(STORAGE_KEY) ?? navigator.language;
-  return saved.startsWith("he") ? "he" : "en";
+  return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "he";
 }
 
 function applyToDocument(lang: Lang) {

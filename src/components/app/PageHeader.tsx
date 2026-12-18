@@ -19,7 +19,7 @@ export function PageHeader({ title, actions, leading }: PageHeaderProps) {
       {leading}
       <h1 className="min-w-0 flex-1 truncate text-title-2-semibold text-text-primary">{title}</h1>
       {actions}
-      <Link to="/settings" aria-label={me.name} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring lg:hidden">
+      <Link to="/settings" aria-label={me.name} className="tap grid place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring lg:hidden">
         <UserAvatar name={me.name} color={me.color} size="md" />
       </Link>
     </header>

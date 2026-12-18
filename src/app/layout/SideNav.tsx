@@ -26,7 +26,7 @@ export function SideNav() {
                 "flex h-9 items-center gap-2 rounded-2lg px-2 text-body-medium outline-none",
                 "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
                 isActive
-                  ? "bg-pill-tab-blue-selected-background text-accent-600"
+                  ? "bg-pill-tab-blue-selected-background text-text-accent"
                   : "text-text-secondary hover:bg-background-secondary-hover hover:text-text-primary",
               )
             }

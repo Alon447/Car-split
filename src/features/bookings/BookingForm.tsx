@@ -2,18 +2,21 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/base/buttons/button";
 import { DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
 import { Input } from "@/components/base/input/input";
+import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { Spinner } from "@/components/base/spinner/spinner";
 import { Switch } from "@/components/base/switch/switch";
-import { toast } from "@/components/base/toast/toast";
+import { toast } from "@/lib/toast";
 import { useLang } from "@/i18n/useLang";
 import type { Booking } from "@/lib/supabase";
 import { dateToSql, formatShortDate, timeToSql } from "@/lib/time";
+import { useNow } from "@/lib/useNow";
 import { useCars } from "@/features/cars/queries";
 import { useMe } from "@/features/people/CurrentUser";
 import { useProfileMap } from "@/features/people/queries";
 import { CarPicker, useCarOptions } from "./form/CarPicker";
+import { NowFields } from "./form/NowFields";
 import { RepeatFields } from "./form/RepeatFields";
-import { initialValues, useBookingForm, type FormValues } from "./form/useBookingForm";
+import { initialValues, useBookingForm, type FormValues, type StartMode } from "./form/useBookingForm";
 import { WhenFields } from "./form/WhenFields";
 import { useBooking, useBookingsInRange, useCreateBooking, useCreateSeries, useUpdateBooking } from "./queries";
 import { Sheet } from "./Sheet";
@@ -21,7 +24,10 @@ import { useSheet, type Sheet as SheetState } from "./sheets";
 
 type Prefill = Extract<SheetState, { kind: "book" }>;
 
-/** New booking (optionally repeating) or edit an existing one. */
+/**
+ * The one booking sheet. It starts "now" by default (one tap to take a car),
+ * and "later" opens the date/time fields and weekly repeat.
+ */
 export function BookingForm({ prefill, editId }: { prefill?: Prefill; editId?: string }) {
   const { t } = useTranslation();
   const { data: booking, isLoading } = useBooking(editId);
@@ -42,19 +48,19 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
   const { t } = useTranslation();
   const { locale } = useLang();
   const me = useMe();
+  const now = useNow(15_000);
   const people = useProfileMap();
   const { close, open } = useSheet();
   const { data: cars = [] } = useCars();
-  const form = useBookingForm(initial, editing);
-  const { values, set, start, end, slots, error, range } = form;
+  const { values, set, start, end, slots, repeat, error, range } = useBookingForm(initial, editing, now);
   const { data: bookings = [] } = useBookingsInRange(range[0], range[1]);
 
   const options = useCarOptions({
     cars,
     bookings,
     people,
-    windows: values.repeat ? slots : [{ start, end }],
-    repeat: values.repeat,
+    windows: repeat ? slots : [{ start, end }],
+    repeat,
     ignoreId: editing?.id,
   });
   const selected = options.find((o) => o.car.id === values.carId && !o.disabled)?.car.id ?? null;
@@ -67,7 +73,7 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
   const submit = () => {
     if (error || !selected) return;
     const note = values.note.trim() || null;
-    if (values.repeat) {
+    if (repeat) {
       createSeries.mutate(
         {
           car_id: selected,
@@ -97,11 +103,13 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
         { onSuccess: () => open({ kind: "booking", id: editing.id }) },
       );
     } else {
+      // "Now" starts at the moment of the tap, not when the sheet opened.
+      const startAt = values.mode === "now" ? new Date() : start;
       create.mutate(
-        { car_id: selected, user_id: me.id, start_at: start.toISOString(), end_at: end.toISOString(), note },
+        { car_id: selected, user_id: me.id, start_at: startAt.toISOString(), end_at: end.toISOString(), note },
         {
           onSuccess: () => {
-            toast.success(t("book.booked"));
+            toast.success(values.mode === "now" ? t("now.taken") : t("book.booked"));
             close();
           },
         },
@@ -121,12 +129,36 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
         <DrawerHeader title={title} closeLabel={t("common.close")} />
         <DrawerBody className="flex flex-col gap-5">
           {!editing ? (
-            <Switch isSelected={values.repeat} onChange={(repeat) => set({ repeat })}>
-              {t("book.repeat")}
-            </Switch>
+            <SegmentedControl
+              aria-label={t("book.starts")}
+              selectedKeys={[values.mode]}
+              onSelectionChange={(keys) => {
+                const mode = [...keys][0] as StartMode | undefined;
+                if (mode) set({ mode });
+              }}
+              className="w-full"
+            >
+              <SegmentedControlItem id="now" className="tap flex-1">
+                {t("book.startNow")}
+              </SegmentedControlItem>
+              <SegmentedControlItem id="later" className="tap flex-1">
+                {t("book.startLater")}
+              </SegmentedControlItem>
+            </SegmentedControl>
           ) : null}
 
-          {values.repeat ? <RepeatFields values={values} set={set} count={slots.length} /> : <WhenFields values={values} set={set} />}
+          {values.mode === "now" ? (
+            <NowFields values={values} set={set} end={end} now={now} bookings={bookings} people={people} meId={me.id} />
+          ) : (
+            <>
+              {!editing ? (
+                <Switch isSelected={values.repeat} onChange={(on) => set({ repeat: on })}>
+                  {t("book.repeat")}
+                </Switch>
+              ) : null}
+              {repeat ? <RepeatFields values={values} set={set} count={slots.length} /> : <WhenFields values={values} set={set} />}
+            </>
+          )}
 
           {error ? (
             <p role="alert" className="text-body-regular text-text-error-primary">
@@ -139,11 +171,11 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
           <Input label={t("common.note")} placeholder={t("common.notePlaceholder")} value={values.note} onChange={(note) => set({ note })} maxLength={200} />
         </DrawerBody>
         <DrawerFooter>
-          <Button variant="secondary" onClick={close}>
+          <Button className="tap" variant="secondary" onClick={close}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" disabled={!!error || !selected || pending}>
-            {editing ? t("common.save") : t("book.book")}
+          <Button className="tap" type="submit" disabled={!!error || !selected || pending}>
+            {editing ? t("common.save") : values.mode === "now" ? t("book.takeNow") : t("book.book")}
           </Button>
         </DrawerFooter>
       </form>

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { today, getLocalTimeZone } from "@internationalized/date";
 import { Button } from "@/components/base/buttons/button";
 import { DatePicker } from "@/components/base/date-picker/date-picker";
-import { TimeField } from "@/components/base/time-field/time-field";
+import { TimeInput } from "@/components/app/TimeInput";
 import { endsNextDay } from "../series";
 import type { FormValues } from "./useBookingForm";
 import { Row } from "./WhenFields";
@@ -35,7 +35,7 @@ export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
                 variant={on ? "primary" : "secondary"}
                 aria-pressed={on}
                 onClick={() => toggleDay(d)}
-                className="min-w-10 rounded-full"
+                className="tap min-w-10 rounded-full"
               >
                 {t(`weekday.${d}`)}
               </Button>
@@ -45,12 +45,11 @@ export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
       </div>
 
       <Row label={`${t("book.from")} / ${t("book.to")}`}>
-        <TimeField aria-label={t("book.from")} value={values.startTime} onChange={(v) => v && set({ startTime: v })} hourCycle={24} />
-        <TimeField
+        <TimeInput aria-label={t("book.from")} value={values.startTime} onChange={(startTime) => set({ startTime })} />
+        <TimeInput
           aria-label={t("book.to")}
           value={values.endTime}
-          onChange={(v) => v && set({ endTime: v })}
-          hourCycle={24}
+          onChange={(endTime) => set({ endTime })}
           hint={endsNextDay(values.startTime, values.endTime) ? t("common.nextDay") : undefined}
         />
       </Row>
@@ -61,14 +60,14 @@ export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
           value={values.startDay}
           minValue={today(getLocalTimeZone())}
           onChange={(day) => day && set({ startDay: day })}
-          className="w-full"
+          className="tap w-full"
         />
         <DatePicker
           aria-label={t("book.repeatUntil")}
           value={values.untilDay}
           minValue={values.startDay}
           onChange={(day) => day && set({ untilDay: day })}
-          className="w-full"
+          className="tap w-full"
         />
       </Row>
       <p className="text-body-regular text-text-secondary">{t("book.occurrences", { count })}</p>

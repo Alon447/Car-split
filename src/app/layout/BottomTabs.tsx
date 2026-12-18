@@ -21,7 +21,7 @@ export function BottomTabs() {
                 cx(
                   "flex h-16 flex-col items-center justify-center gap-1 text-caption-1-medium outline-none",
                   "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-border-focus-ring",
-                  isActive ? "text-accent-600" : "text-text-secondary",
+                  isActive ? "text-text-accent" : "text-text-secondary",
                 )
               }
             >

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="he" dir="rtl">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
@@ -13,9 +13,10 @@
       // Apply saved theme and language before first paint (no flash).
       try {
         var d = document.documentElement;
-        d.classList.toggle("dark", localStorage.getItem("boardui:theme") === "dark");
-        var lng = localStorage.getItem("i18nextLng") || navigator.language || "en";
-        if (lng.indexOf("he") === 0) { d.lang = "he"; d.dir = "rtl"; }
+        var dark = localStorage.getItem("boardui:theme") === "dark";
+        d.classList.toggle("dark", dark);
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#121212" : "#f7f7f7";
+        if (localStorage.getItem("i18nextLng") !== "en") { d.lang = "he"; d.dir = "rtl"; }
       } catch (e) {}
     </script>
   </head>

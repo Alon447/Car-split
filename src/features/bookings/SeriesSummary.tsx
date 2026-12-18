@@ -4,7 +4,7 @@ import type { Series } from "@/lib/supabase";
 import { formatShortDate } from "@/lib/time";
 import { weekdayRuns } from "./series";
 
-/** "Sun–Thu · 07:30–17:00 · until Tue 31 Mar" */
+/** Parts of "Sun–Thu, 07:30–17:00, until Tue 31 Mar". */
 export function useSeriesSummary() {
   const { t } = useTranslation();
   const { locale } = useLang();

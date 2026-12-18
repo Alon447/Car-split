@@ -95,6 +95,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"notify_log": {
+                  Row: {
+                    "booking_id": string,"kind": string,"sent_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"kind": string,"sent_at"?: string
+                  }
+                  Update: {
+                    "booking_id"?: string,"kind"?: string,"sent_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notify_log_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: false
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "color": number,"created_at": string,"email": string | null,"id": string,"name": string,"role": string
@@ -108,6 +128,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"lang": string,"p256dh": string,"profile_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"lang"?: string,"p256dh": string,"profile_id": string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"lang"?: string,"p256dh"?: string,"profile_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_subscriptions_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 }
           }

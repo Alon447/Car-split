@@ -10,6 +10,7 @@ export default tseslint.config(
       "dist",
       "dev-dist",
       ".dev",
+      "supabase/functions", // Deno code, checked by Deno
       "src/components/base",
       "src/components/foundations",
       "src/components/application",

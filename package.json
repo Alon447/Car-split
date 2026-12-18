@@ -9,9 +9,13 @@
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "db:start": "supabase start -x studio,imgproxy,storage-api,edge-runtime,logflare,vector,mailpit,supavisor,postgres-meta",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "check": "tsc -b && eslint . && node scripts/check-i18n.mjs && vite build",
+    "db:start": "supabase start -x studio,imgproxy,storage-api,logflare,vector,mailpit,supavisor,postgres-meta && npm run db:local",
     "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
+    "db:reset": "supabase db reset && npm run db:local",
+    "db:local": "docker exec -i supabase_db_Car-split psql -U postgres -q < supabase/local.sql",
+    "functions:serve": "supabase functions serve --env-file supabase/functions/.env",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts"
   },
   "dependencies": {
@@ -41,6 +45,7 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "playwright-core": "^1.66.1",
     "supabase": "^3.7.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0",

@@ -22,11 +22,15 @@ npm run dev        # http://localhost:5173
 `.env.development.local` points `npm run dev` at the local database. It holds the
 key printed by `npm run db:start`, which is the same on every machine.
 
+To test phone notifications locally, also run `npm run functions:serve` (needs
+`supabase/functions/.env`, see `supabase/functions/.env.example`).
+
 Other scripts:
 
 | Script | What it does |
 |---|---|
-| `npm run db:reset` | Rebuild the local database from `supabase/migrations` + `supabase/seed.sql` |
+| `npm run db:reset` | Rebuild the local database from `supabase/migrations` + `supabase/seed.sql`, then apply `supabase/local.sql` |
+| `npm run functions:serve` | Run the `notify` Edge Function locally (sends the notifications) |
 | `npm run db:types` | Regenerate `src/lib/database.types.ts` after a schema change |
 | `npm run db:stop` | Stop the local Supabase containers |
 | `npm run typecheck` / `lint` / `build` | Checks and production build |
@@ -49,16 +53,40 @@ your own.
 To use the hosted database while developing, delete `.env.development.local`.
 `npm run dev` then reads `.env.local`.
 
+### Turn on notifications in the hosted project
+
+After `db push`, run these once (the keys are already in `supabase/functions/.env`;
+pick a long random `NOTIFY_SECRET` for production):
+
+```powershell
+npx supabase secrets set --env-file supabase/functions/.env
+npx supabase secrets set NOTIFY_SECRET=<long-random-text>
+npx supabase functions deploy notify --no-verify-jwt
+```
+
+Then, in the Supabase dashboard, open **SQL Editor** and run (same secret as above):
+
+```sql
+insert into private.settings (key, value) values
+  ('notify_url', 'https://zkbqqpjkjxypbkvanxqm.supabase.co/functions/v1/notify'),
+  ('notify_secret', '<long-random-text>')
+on conflict (key) do update set value = excluded.value;
+```
+
+Without these steps the app works normally, just without notifications.
+
 ## Deploy (Vercel, free)
 
 1. Push this repo to GitHub.
 2. On vercel.com, choose **Add New → Project**, import the repo (framework: Vite), and add the env vars
-   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the values in `.env.local`).
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_VAPID_PUBLIC_KEY` (the values in `.env.local`).
 3. In GitHub, go to **Settings → Secrets → Actions** and add `SUPABASE_URL` and
    `SUPABASE_PUBLISHABLE_KEY`. The `Keep Supabase awake` workflow uses them
    every 3 days so the free project doesn't pause.
 4. On each phone, open the Vercel URL, then iPhone: Share → Add to Home Screen.
    Android: menu → Install app.
+5. In the app, go to **Settings → Notifications** on each phone. On iPhone this only
+   works from the Home Screen app (iOS 16.4 or later), not in Safari.
 
 > **No login yet.** Anyone with the URL can see and change bookings. Keep the
 > link within the family until Google sign-in (Phase 9) is added.

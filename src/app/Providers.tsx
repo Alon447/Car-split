@@ -1,6 +1,5 @@
-import { useMemo, type ReactNode } from "react";
+import { Suspense, useMemo, type ReactNode } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Toaster } from "@/components/base/toast/toast";
 import { DirectionProvider } from "@/components/foundations/direction/direction";
 import { TemplateCopyProvider } from "@/components/foundations/template-copy/template-copy";
 import { CurrentUserProvider } from "@/features/people/CurrentUser";
@@ -8,6 +7,7 @@ import { translateBoardUI } from "@/i18n/boardui";
 import { useLang } from "@/i18n/useLang";
 import { queryClient } from "@/lib/query";
 import { useRealtimeSync } from "@/lib/realtime";
+import { LazyToaster } from "@/lib/toast";
 
 function RealtimeSync() {
   useRealtimeSync();
@@ -25,7 +25,9 @@ export function Providers({ children }: { children: ReactNode }) {
           <CurrentUserProvider>
             <RealtimeSync />
             {children}
-            <Toaster position="top-center" />
+            <Suspense fallback={null}>
+              <LazyToaster position="top-center" />
+            </Suspense>
           </CurrentUserProvider>
         </TemplateCopyProvider>
       </DirectionProvider>

@@ -5,7 +5,7 @@ import { RiArrowLeftLine } from "@remixicon/react";
 import { addDays, startOfDay } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { Textarea } from "@/components/base/textarea/textarea";
-import { toast } from "@/components/base/toast/toast";
+import { toast } from "@/lib/toast";
 import { CarIcon } from "@/components/app/CarIcon";
 import { PageHeader } from "@/components/app/PageHeader";
 import { Card, Section } from "@/components/app/Section";
@@ -26,7 +26,7 @@ export function CarPage() {
   const car = cars?.find((c) => c.id === id);
 
   const back = (
-    <Button variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftLine} aria-label={t("common.back")} onClick={() => navigate(-1)} />
+    <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftLine} aria-label={t("common.back")} onClick={() => navigate(-1)} />
   );
 
   if (isLoading) return <PageHeader title="" leading={back} />;
@@ -73,7 +73,7 @@ function CarDetails({ car, back }: { car: Car; back: React.ReactNode }) {
             }}
           >
             <Textarea aria-label={t("car.notes")} placeholder={t("car.notesPlaceholder")} value={notes} onChange={setNotes} maxLength={1000} rows={3} autoResize />
-            <Button type="submit" size="small" className="self-end" disabled={saveNotes.isPending || notes === (car.notes ?? "")}>
+            <Button type="submit" size="small" className="tap self-end" disabled={saveNotes.isPending || notes === (car.notes ?? "")}>
               {t("common.save")}
             </Button>
           </form>

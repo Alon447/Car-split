@@ -16,6 +16,11 @@ Phases 1–8 are built and checked against the local Supabase. Phase 9 (Google s
 | 7 My bookings, car page, settings | Done |
 | 8 PWA, Vercel config, keep-alive | Done. **You:** GitHub push, Vercel import, repo secrets |
 | 9 Google sign-in | Not started |
+| Notifications (Web Push) | Done locally. **You:** hosted setup in README |
+| Faster first load | Done: pages, sheets and toasts load on demand |
+| Hebrew default, Undo cancel, Book again | Done |
+| 10 Fuel and mileage | Planned (below) |
+| 11 Calendar | Planned (below) |
 
 Differences from the plan below, all chosen for simplicity:
 - **No zod.** The form rules are a few `if`s in `useBookingForm.ts`.
@@ -300,3 +305,78 @@ Phase 1 ──► you: 0.1, 0.3 ──► Phase 2 ──► you: 0.2 ──► P
 ```
 
 I'll stop after each phase, tell you what to check, and continue when you confirm.
+
+---
+
+## Phase 10: Fuel and mileage (planned)
+
+**Goal:** when a car comes back, the next driver knows how much fuel is left and whether
+it needs something. Over time, you see how much each car is driven.
+
+What the user sees
+- **Return sheet:** "Return" opens a small sheet instead of a yes/no dialog. Both fields are optional, and "Return" stays one tap for people in a hurry:
+  - Fuel: 5 chips, `Empty · ¼ · ½ · ¾ · Full`.
+  - Odometer (km): a number field, prefilled with the last reading.
+  - "Needs attention" toggle with a short note ("tyre light on").
+- **Car card (Now page):** a small fuel gauge under the status, with a warning chip when fuel is ¼ or less or the car needs attention.
+- **Car page:** the latest fuel, km and note, plus a history list ("Dana · Tue 18:30 · ½ · 45,210 km"), and km driven this month.
+- **Notification (optional):** "Mazda 3 was returned with ¼ fuel" goes to the next person who booked the car.
+
+Database
+```sql
+create table public.car_logs (
+  id          uuid primary key default gen_random_uuid(),
+  car_id      uuid not null references public.cars on delete cascade,
+  booking_id  uuid references public.bookings on delete set null,
+  user_id     uuid not null references public.profiles on delete cascade,
+  fuel        smallint check (fuel between 0 and 4),          -- 0 empty … 4 full
+  odometer_km integer check (odometer_km between 0 and 2000000),
+  attention   text check (length(attention) <= 200),          -- null = all fine
+  created_at  timestamptz not null default now()
+);
+create index on public.car_logs (car_id, created_at desc);
+```
+- A view `car_latest_log` (the latest row per car) feeds the car card without loading history.
+- A check that km never goes down: warn in the form (typos happen), don't block.
+- RLS: same temporary family policy, then "insert own, read all" with Phase 9.
+
+Build steps
+1. Migration + types.
+2. `ReturnSheet` (replaces the AlertDialog in `CarCard` and the Return button in `BookingDetails`). It ends the booking and inserts the log row in one go.
+3. Fuel gauge + warning on `CarCard`; latest values and history on `CarPage`.
+4. Optional push to the next booker (reuses the `notify` function, new `type: "car_returned"`).
+
+Size: about a day. Risk: low, everything stays optional.
+
+---
+
+## Phase 11: Add bookings to your calendar (planned)
+
+**Goal:** your car bookings show up in Google Calendar or the iPhone calendar next to everything else.
+
+Two ways to do it:
+
+| | A. "Add to calendar" button | B. Calendar subscription (feed) |
+|---|---|---|
+| How | A button on each booking: Google link, or an `.ics` file for iPhone/Outlook | One private link per person, added once in Google/Apple Calendar |
+| Updates | One-off copy; edits and cancels don't follow | Follows edits and cancels, including repeating bookings |
+| Delay | Instant | Google refreshes subscribed calendars only every few hours (up to about a day); Apple more often |
+| Work | Small, front end only | An Edge Function that serves the feed, plus a secret per person |
+| Privacy | Nothing leaves the app | Anyone with the link can read that person's bookings, so it must be secret and resettable |
+
+**Recommendation:** start with **A**. It's quick and has no privacy cost. Add **B** after
+Google sign-in (Phase 9), when each person's feed can be tied to their account.
+
+A. Details
+- In `BookingDetails`, add an "Add to calendar" menu:
+  - **Google Calendar**: opens `https://calendar.google.com/calendar/render?action=TEMPLATE&text=…&dates=YYYYMMDDTHHMMSSZ/…&details=…`.
+  - **Apple / Outlook (.ics)**: downloads a one-event `.ics` file built in the browser (about 20 lines of text, no library).
+- For a repeating booking, offer "this day" or "every week" (an `RRULE:FREQ=WEEKLY;BYDAY=SU,MO,…;UNTIL=…` in the `.ics`). Days edited one by one later won't follow; that is the limit of option A.
+- Event title: "🚗 Mazda 3". Location: blank. Details: the note and a link back to the booking.
+
+B. Details (later)
+- `profiles.calendar_token` (random, resettable from Settings).
+- Edge Function `calendar?token=…` returns `text/calendar` with that person's bookings from 30 days back to 6 months ahead, one `VEVENT` per booking (stable `UID` = booking id, so edits replace instead of duplicating).
+- Settings: "Copy calendar link" plus instructions for Google ("Other calendars → From URL") and iPhone ("Settings → Calendar → Accounts → Add subscribed calendar").
+
+Size: A is half a day; B about a day. Risk: B needs care with time zones (store and send UTC, `Z` suffix) and with keeping the token secret.

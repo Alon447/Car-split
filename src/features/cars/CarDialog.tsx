@@ -60,10 +60,10 @@ function CarForm({ car, onDone }: { car?: Car; onDone: () => void }) {
         <ColorSwatches label={t("common.color")} value={color} onChange={setColor} />
       </ModalBody>
       <ModalFooter>
-        <Button variant="secondary" onClick={onDone}>
+        <Button className="tap" variant="secondary" onClick={onDone}>
           {t("common.cancel")}
         </Button>
-        <Button type="submit" disabled={save.isPending}>
+        <Button className="tap" type="submit" disabled={save.isPending}>
           {t("common.save")}
         </Button>
       </ModalFooter>

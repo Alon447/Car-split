@@ -47,9 +47,9 @@ export function WeekGrid({ weekStart, cars, bookings, people, now }: WeekGridPro
         const today = isSameDay(day, now);
         return (
           <div key={day.toISOString()} className="grid border-b border-separator-border last:border-b-0" style={cols}>
-            <div className={cx("flex flex-col items-center justify-start py-2", today && "text-accent-600")}>
+            <div className={cx("flex flex-col items-center justify-start py-2", today && "text-text-accent")}>
               <span className="text-caption-1-medium text-text-tertiary">{t(`weekday.${day.getDay()}` as "weekday.0")}</span>
-              <span className={cx("text-headline-semibold tabular-nums", today ? "text-accent-600" : "text-text-primary")}>{day.getDate()}</span>
+              <span className={cx("text-headline-semibold tabular-nums", today ? "text-text-accent" : "text-text-primary")}>{day.getDate()}</span>
             </div>
             {cars.map((car) => {
               const items = bookings.filter((b) => b.car_id === car.id && overlaps(b, day, dayEnd));

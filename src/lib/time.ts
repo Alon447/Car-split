@@ -66,6 +66,11 @@ export function formatShortDate(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }).format(date);
 }
 
+/** "Sun 20" — for day pickers where the month is obvious. */
+export function formatWeekdayShort(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric" }).format(date);
+}
+
 export function formatLongDate(date: Date, locale: string): string {
   return new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(date);
 }

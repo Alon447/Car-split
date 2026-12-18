@@ -1,11 +1,13 @@
 {
-  "app": { "name": "Car-split" },
+  "app": {
+    "name": "Car-split"
+  },
   "nav": {
     "now": "עכשיו",
     "schedule": "לוח זמנים",
     "my": "ההזמנות שלי",
     "settings": "הגדרות",
-    "book": "הזמנה"
+    "book": "הזמנה חדשה"
   },
   "common": {
     "save": "שמירה",
@@ -18,17 +20,15 @@
     "today": "היום",
     "tomorrow": "מחר",
     "yesterday": "אתמול",
-    "loading": "טוען…",
     "you": "את/ה",
     "note": "הערה",
     "notePlaceholder": "למשל: לסבתא",
-    "optional": "לא חובה",
     "name": "שם",
     "color": "צבע",
     "nextDay": "למחרת",
     "error": "משהו השתבש. נסו שוב.",
     "conflict": "מישהו הזמין את הרכב הזה לשעה הזו ממש עכשיו.",
-    "saved": "נשמר"
+    "undo": "ביטול הפעולה"
   },
   "welcome": {
     "title": "מי את/ה?",
@@ -41,27 +41,23 @@
     "inUse": "בשימוש",
     "soon": "מוזמן בקרוב",
     "freeAllDay": "פנוי, אין הזמנות השבוע",
-    "freeUntil": "פנוי עד {{time}}",
     "freeUntilBy": "פנוי עד {{time}} ({{name}})",
-    "usedBy": "{{name}} · עד {{time}}"
+    "usedBy": "{{name}}, עד {{time}}"
   },
   "now": {
-    "title": "עכשיו",
     "greeting": "היי {{name}}",
-    "takeNow": "לקחת עכשיו",
     "return": "החזרה",
-    "extend": "הארכה",
     "details": "פרטים",
     "myNext": "ההזמנה הבאה שלך",
-    "todayTimeline": "היום",
     "noCars": "עדיין אין רכבים. הוסיפו אותם בהגדרות.",
     "returned": "הרכב הוחזר",
     "taken": "נסיעה טובה!",
     "returnConfirm": "להחזיר את {{car}} עכשיו?",
-    "returnConfirmText": "הרכב יתפנה לכולם מיד."
+    "returnConfirmText": "הרכב יתפנה לכולם מיד.",
+    "book": "להזמין",
+    "thisWeek": "השבוע"
   },
   "take": {
-    "title": "לקחת את {{car}}",
     "howLong": "עד מתי?",
     "h1": "שעה",
     "h2": "שעתיים",
@@ -71,14 +67,13 @@
     "endTime": "להחזיר עד",
     "conflict": "מוזמן על ידי {{name}} מ-{{time}}.",
     "useTime": "להחזיר עד {{time}}",
-    "confirm": "לקחת"
+    "returnBy": "חוזר עד {{time}}"
   },
   "book": {
     "newTitle": "הזמנה חדשה",
     "editTitle": "עריכת הזמנה",
     "starts": "התחלה",
     "ends": "סיום",
-    "date": "תאריך",
     "from": "משעה",
     "to": "עד שעה",
     "which": "איזה רכב?",
@@ -101,13 +96,13 @@
     "clashes": "תפוס ב-{{clash}} מתוך {{count}} ימים",
     "seriesCreated": "נוצרו {{created}} הזמנות",
     "seriesSkipped": "דילגנו על {{count}} ימים שכבר היו תפוסים: {{days}}",
-    "occurrences": "{{count}} ימים"
+    "occurrences": "{{count}} ימים",
+    "startNow": "עכשיו",
+    "startLater": "מאוחר יותר",
+    "takeNow": "לקחת עכשיו"
   },
   "booking": {
     "title": "הזמנה",
-    "car": "רכב",
-    "who": "מי",
-    "when": "מתי",
     "inProgress": "בתהליך",
     "upcoming": "בקרוב",
     "past": "הסתיימה",
@@ -126,7 +121,8 @@
     "deleteSeries": "מחיקת ההזמנה החוזרת",
     "deleteSeriesConfirm": "למחוק את כל ההזמנה החוזרת?",
     "deleteSeriesText": "כל הימים שעוד לא התחילו יימחקו. ימים שכבר התחילו או הסתיימו יישארו.",
-    "seriesDeleted": "ההזמנה החוזרת נמחקה"
+    "seriesDeleted": "ההזמנה החוזרת נמחקה",
+    "bookAgain": "להזמין שוב"
   },
   "schedule": {
     "title": "לוח זמנים",
@@ -149,8 +145,6 @@
     "until": "עד {{date}}"
   },
   "car": {
-    "status": "סטטוס",
-    "plate": "מספר רישוי",
     "notes": "הערות",
     "notesPlaceholder": "דלק, טיפולים, כל דבר שימושי",
     "upcoming": "הזמנות קרובות",
@@ -183,6 +177,15 @@
     "install": "התקנה בטלפון",
     "installText": "אייפון: שיתוף ← הוספה למסך הבית. אנדרואיד: תפריט ← התקנת אפליקציה.",
     "noLoginNote": "עדיין אין התחברות, כך שכל מי שיש לו את הקישור יכול לבצע שינויים. התחברות עם Google תגיע בהמשך."
+  },
+  "notifications": {
+    "title": "התראות",
+    "toggle": "התראות בטלפון הזה",
+    "needsInstall": "באייפון צריך קודם להוסיף את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית) ולפתוח אותה משם.",
+    "blocked": "ההתראות חסומות לאתר הזה. אפשרו אותן בהגדרות הדפדפן או הטלפון.",
+    "whatBooked": "כשמישהו מזמין או לוקח רכב",
+    "whatStart": "15 דקות לפני שההזמנה שלך מתחילה",
+    "whatEnd": "15 דקות לפני שההזמנה שלך מסתיימת"
   },
   "weekday": {
     "0": "א׳",

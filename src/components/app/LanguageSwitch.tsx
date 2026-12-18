@@ -15,8 +15,10 @@ export function LanguageSwitch() {
         if (next) setLang(next as Lang);
       }}
     >
-      <SegmentedControlItem id="en">English</SegmentedControlItem>
-      <SegmentedControlItem id="he" lang="he">עברית</SegmentedControlItem>
+      <SegmentedControlItem id="en" className="tap">English</SegmentedControlItem>
+      <SegmentedControlItem id="he" lang="he" className="tap">
+        עברית
+      </SegmentedControlItem>
     </SegmentedControl>
   );
 }
