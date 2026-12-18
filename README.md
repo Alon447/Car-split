@@ -1,0 +1,64 @@
+# Car-split
+
+A small web app for a family sharing cars: see which car is free right now, who
+has the others and until when, and book ahead. That includes repeating bookings
+such as "Sun–Thu, the Mazda is Dana's". English and Hebrew (right-to-left),
+light and dark mode, installable on phones.
+
+Stack: Vite + React 19 + TypeScript, Tailwind CSS v4, BoardUI components,
+TanStack Query, Supabase (Postgres + Realtime). See [docs/PLAN.md](docs/PLAN.md)
+and [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md).
+
+## Run it locally
+
+Needs Node 22.12+ and Docker Desktop (running).
+
+```powershell
+npm install
+npm run db:start   # local Supabase in Docker; first run downloads images
+npm run dev        # http://localhost:5173
+```
+
+`.env.development.local` points `npm run dev` at the local database. It holds the
+key printed by `npm run db:start`, which is the same on every machine.
+
+Other scripts:
+
+| Script | What it does |
+|---|---|
+| `npm run db:reset` | Rebuild the local database from `supabase/migrations` + `supabase/seed.sql` |
+| `npm run db:types` | Regenerate `src/lib/database.types.ts` after a schema change |
+| `npm run db:stop` | Stop the local Supabase containers |
+| `npm run typecheck` / `lint` / `build` | Checks and production build |
+
+## Put it on your real Supabase project
+
+The hosted project (`zkbqqpjkjxypbkvanxqm`) is still empty. Run these once in this
+folder. The first two open a browser or ask for the database password, so
+they have to be run by you:
+
+```powershell
+npx supabase login
+npx supabase link --project-ref zkbqqpjkjxypbkvanxqm
+npx supabase db push --include-seed   # creates the tables and the sample family/cars
+```
+
+Then rename the people and cars in the app (Settings), or delete them and add
+your own.
+
+To use the hosted database while developing, delete `.env.development.local`.
+`npm run dev` then reads `.env.local`.
+
+## Deploy (Vercel, free)
+
+1. Push this repo to GitHub.
+2. On vercel.com, choose **Add New → Project**, import the repo (framework: Vite), and add the env vars
+   `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (the values in `.env.local`).
+3. In GitHub, go to **Settings → Secrets → Actions** and add `SUPABASE_URL` and
+   `SUPABASE_PUBLISHABLE_KEY`. The `Keep Supabase awake` workflow uses them
+   every 3 days so the free project doesn't pause.
+4. On each phone, open the Vercel URL, then iPhone: Share → Add to Home Screen.
+   Android: menu → Install app.
+
+> **No login yet.** Anyone with the URL can see and change bookings. Keep the
+> link within the family until Google sign-in (Phase 9) is added.

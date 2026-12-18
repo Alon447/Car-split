@@ -1,0 +1,11 @@
+@import "./globals.css";
+
+/* Inter has no Hebrew glyphs, so Hebrew text falls back to Heebo. */
+:root {
+  --font-inter: "Inter Variable", "Heebo Variable";
+}
+
+/* Leave room for the phone's home indicator under the bottom tab bar. */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
