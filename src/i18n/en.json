@@ -64,16 +64,13 @@
     "h4": "4 hours",
     "tonight": "Until 22:00",
     "custom": "Custom",
-    "endTime": "Return by",
     "conflict": "Booked by {{name}} from {{time}}.",
-    "useTime": "Return by {{time}}",
-    "returnBy": "Back by {{time}}"
+    "useTime": "Return by {{time}}"
   },
   "book": {
     "newTitle": "New booking",
     "editTitle": "Edit booking",
     "starts": "Starts",
-    "ends": "Ends",
     "which": "Which car?",
     "free": "Free",
     "takenBy": "Taken by {{name}} {{range}}",
@@ -100,7 +97,9 @@
     "takeNow": "Take now",
     "day": "Day",
     "startTime": "Start time",
-    "otherDate": "Other date"
+    "otherDate": "Other date",
+    "endDay": "End day",
+    "endTime": "End time"
   },
   "booking": {
     "title": "Booking",

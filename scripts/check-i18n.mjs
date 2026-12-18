@@ -18,7 +18,7 @@ const source = walk("src")
   .join("\n");
 
 // Keys built at runtime, e.g. t(`weekday.${d}`) or t(`book.${error}`), are listed here by prefix.
-const DYNAMIC = ["weekday.", "book.endBeforeStart", "book.inPast", "book.tooLong", "book.pickDays", "book.untilBeforeStart", "book.seriesTooLong"];
+const DYNAMIC = ["weekday.", "take.h", "book.endBeforeStart", "book.inPast", "book.tooLong", "book.pickDays", "book.untilBeforeStart", "book.seriesTooLong"];
 const used = (key) => DYNAMIC.some((p) => key.startsWith(p)) || source.includes(`"${key}"`) || source.includes(`'${key}'`);
 
 const problems = [

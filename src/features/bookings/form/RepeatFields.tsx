@@ -1,24 +1,30 @@
 import { useTranslation } from "react-i18next";
-import { today, getLocalTimeZone } from "@internationalized/date";
 import { Button } from "@/components/base/buttons/button";
-import { DatePicker } from "@/components/base/date-picker/date-picker";
+import { useLang } from "@/i18n/useLang";
+import { formatTimeRange, toTime } from "@/lib/time";
 import { endsNextDay } from "../series";
+import { DayChips, LengthPicker, TimeChips } from "./pickers";
 import type { FormValues } from "./useBookingForm";
-import { Row, StartAndLength } from "./WhenFields";
+import { Summary } from "./WhenFields";
 
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
 interface RepeatFieldsProps {
   values: FormValues;
   set: (patch: Partial<FormValues>) => void;
+  start: Date;
+  end: Date;
   count: number;
+  now: Date;
 }
 
-/** Weekly rule: which weekdays, start time + length, from which day until which day. */
-export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
+/** Weekly rule: weekdays, start time + how long (same pickers as a one-off), first and last day. */
+export function RepeatFields({ values, set, start, end, count, now }: RepeatFieldsProps) {
   const { t } = useTranslation();
+  const { locale } = useLang();
   const toggleDay = (d: number) =>
     set({ weekdays: values.weekdays.includes(d) ? values.weekdays.filter((x) => x !== d) : [...values.weekdays, d].sort() });
+  const overnight = endsNextDay(values.startTime, toTime(end));
 
   return (
     <div className="flex flex-col gap-4">
@@ -43,27 +49,18 @@ export function RepeatFields({ values, set, count }: RepeatFieldsProps) {
         </div>
       </div>
 
-      {/* Times repeat every day, so "now" doesn't hide any start time here. */}
-      <StartAndLength values={values} set={set} now={new Date(0)} multiDay={false} />
-      {endsNextDay(values.startTime, values.endTime) ? <p className="-mt-2 text-body-2-regular text-text-secondary">{t("common.nextDay")}</p> : null}
+      {/* Times repeat every week, so no start time is hidden as "already past". */}
+      <TimeChips label={t("book.startTime")} day={values.startDay} value={values.startTime} onChange={(startTime) => set({ startTime })} after={null} />
+      <LengthPicker values={values} set={set} from={start} end={end} multiDay={false} now={now} />
 
-      <Row label={`${t("book.firstDay")} / ${t("book.repeatUntil")}`}>
-        <DatePicker
-          aria-label={t("book.firstDay")}
-          value={values.startDay}
-          minValue={today(getLocalTimeZone())}
-          onChange={(day) => day && set({ startDay: day })}
-          className="tap w-full"
-        />
-        <DatePicker
-          aria-label={t("book.repeatUntil")}
-          value={values.untilDay}
-          minValue={values.startDay}
-          onChange={(day) => day && set({ untilDay: day })}
-          className="tap w-full"
-        />
-      </Row>
-      <p className="text-body-regular text-text-secondary">{t("book.occurrences", { count })}</p>
+      <DayChips label={t("book.firstDay")} value={values.startDay} onChange={(startDay) => set({ startDay })} now={now} />
+      <DayChips label={t("book.repeatUntil")} value={values.untilDay} onChange={(untilDay) => set({ untilDay })} now={now} from={values.startDay} />
+
+      <Summary>
+        {formatTimeRange(start, end, locale)}
+        {overnight ? ` (${t("common.nextDay")})` : ""}
+      </Summary>
+      <p className="-mt-2 text-body-regular text-text-secondary">{t("book.occurrences", { count })}</p>
     </div>
   );
 }

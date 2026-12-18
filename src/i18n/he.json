@@ -64,16 +64,13 @@
     "h4": "4 שעות",
     "tonight": "עד 22:00",
     "custom": "אחר",
-    "endTime": "להחזיר עד",
     "conflict": "מוזמן על ידי {{name}} מ-{{time}}.",
-    "useTime": "להחזיר עד {{time}}",
-    "returnBy": "חוזר עד {{time}}"
+    "useTime": "להחזיר עד {{time}}"
   },
   "book": {
     "newTitle": "הזמנה חדשה",
     "editTitle": "עריכת הזמנה",
     "starts": "התחלה",
-    "ends": "סיום",
     "which": "איזה רכב?",
     "free": "פנוי",
     "takenBy": "תפוס על ידי {{name}} {{range}}",
@@ -100,7 +97,9 @@
     "takeNow": "לקחת עכשיו",
     "day": "יום",
     "startTime": "שעת התחלה",
-    "otherDate": "תאריך אחר"
+    "otherDate": "תאריך אחר",
+    "endDay": "יום סיום",
+    "endTime": "שעת סיום"
   },
   "booking": {
     "title": "הזמנה",

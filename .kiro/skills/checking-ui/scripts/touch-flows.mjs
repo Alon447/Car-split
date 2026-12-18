@@ -79,7 +79,18 @@ await page.getByRole("dialog").getByRole("radio", { name: L ? /מאוחר יות
 await measure("book");
 const dialog = page.getByRole("dialog");
 await dialog.getByRole("button", { name: L ? /^מחר$/ : /^Tomorrow$/ }).tap();
+// The start-time row must not scroll by itself after a tap (no jumping under the finger).
+const timeRow = dialog.getByRole("group", { name: L ? "שעת התחלה" : "Start time" });
+await dialog.getByRole("button", { name: /^09:00$/ }).scrollIntoViewIfNeeded();
+const before = await timeRow.evaluate((el) => el.scrollLeft);
 await dialog.getByRole("button", { name: /^09:00$/ }).tap();
+await page.waitForTimeout(400);
+const after = await timeRow.evaluate((el) => el.scrollLeft);
+console.log("time row stays still after tap:", before === after ? "PASS" : `FAIL (${before} -> ${after})`);
+// "Other" shows an exact end with the same day + time chips.
+await dialog.getByRole("button", { name: L ? /^אחר$/ : /^Custom$/ }).tap();
+const endChips = await dialog.getByRole("group", { name: L ? "שעת סיום" : "End time" }).count();
+console.log("custom end uses time chips:", endChips === 1 && (await dialog.locator('input[type="time"]').count()) === 0 ? "PASS" : "FAIL");
 await dialog.getByRole("button", { name: L ? /^4 שעות$/ : /^4 hours$/ }).tap();
 await offscreen("later form");
 await shot("later-chips");

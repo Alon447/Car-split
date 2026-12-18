@@ -52,7 +52,7 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
   const people = useProfileMap();
   const { close, open } = useSheet();
   const { data: cars = [] } = useCars();
-  const { values, set, start, end, slots, repeat, error, range } = useBookingForm(initial, editing, now);
+  const { values, set, start, end, endTime, slots, repeat, error, range } = useBookingForm(initial, editing, now);
   const { data: bookings = [] } = useBookingsInRange(range[0], range[1]);
 
   const options = useCarOptions({
@@ -80,7 +80,7 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
           user_id: me.id,
           weekdays: values.weekdays,
           start_time: timeToSql(values.startTime),
-          end_time: timeToSql(values.endTime),
+          end_time: timeToSql(endTime),
           starts_on: dateToSql(values.startDay),
           ends_on: dateToSql(values.untilDay),
           note: values.note,
@@ -156,7 +156,11 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
                   {t("book.repeat")}
                 </Switch>
               ) : null}
-              {repeat ? <RepeatFields values={values} set={set} count={slots.length} /> : <WhenFields values={values} set={set} now={now} />}
+              {repeat ? (
+                <RepeatFields values={values} set={set} start={start} end={end} count={slots.length} now={now} />
+              ) : (
+                <WhenFields values={values} set={set} start={start} end={end} now={now} />
+              )}
             </>
           )}
 
