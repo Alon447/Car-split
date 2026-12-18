@@ -17,13 +17,18 @@ const TABLE_KEYS = {
  * so this (re)subscribes per account and does nothing when signed out. Query keys
  * carry the group id, so a change in another of your groups only costs a refetch.
  */
+let channelCount = 0;
+
 export function useRealtimeSync(userId: string | undefined) {
   useEffect(() => {
     if (!userId) return;
     let channel = subscribe();
 
     function subscribe() {
-      const ch = supabase.channel("db-changes");
+      // A fresh name each time: the client reuses a channel with the same name, so
+      // resubscribing right after removeChannel() (StrictMode, coming back to the tab)
+      // would otherwise get the channel that is being closed and receive nothing.
+      const ch = supabase.channel(`db-changes-${++channelCount}`);
       for (const [table, keys] of Object.entries(TABLE_KEYS)) {
         ch.on("postgres_changes", { event: "*", schema: "public", table }, () => {
           for (const key of keys) void queryClient.invalidateQueries({ queryKey: key });

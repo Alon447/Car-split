@@ -20,6 +20,12 @@ node .kiro/skills/checking-ui/scripts/group-flows.mjs 360 en
 node .kiro/skills/checking-ui/scripts/group-flows.mjs 390 he
 ```
 
+And a family week: four phones at once in the sample "Family" group (live updates between phones, two people booking the same slot, who may change what, a weekly booking blocking others, admin cancel + Undo, ~100 bookings over two weeks):
+```
+node .kiro/skills/checking-ui/scripts/family-flows.mjs 360 en
+node .kiro/skills/checking-ui/scripts/family-flows.mjs 390 he
+```
+
 If you changed a flow's labels or steps, update the script's selectors in the same change.
 
 ## 2. Screens (does it look right?)

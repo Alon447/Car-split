@@ -99,7 +99,8 @@ export function useDeleteBooking() {
 export function useReturnBooking() {
   return useMutation({
     mutationFn: async (booking: Booking) => {
-      const end = Math.max(Date.now(), new Date(booking.start_at).getTime() + 60_000);
+      // Right now; the end must still be after the start (returned the moment it was taken).
+      const end = Math.max(Date.now(), new Date(booking.start_at).getTime() + 1_000);
       return unwrap(await supabase.from("bookings").update({ end_at: new Date(end).toISOString() }).eq("id", booking.id));
     },
     onSettled: refreshBookings,
