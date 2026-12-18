@@ -17,31 +17,49 @@ export function MembersSection() {
   const remove = useDeleteProfile();
   const [editing, setEditing] = useState<Profile | "new" | null>(null);
   const [deleting, setDeleting] = useState<Profile | null>(null);
+  // Members see the family; only admins add, edit or remove (the database enforces it too).
+  const isAdmin = me.role === "admin";
 
   return (
     <Section
       title={t("settings.members")}
       action={
-        <Button className="tap" variant="secondary" size="small" leadingIcon={RiAddLine} onClick={() => setEditing("new")}>
-          {t("common.add")}
-        </Button>
+        isAdmin ? (
+          <Button className="tap" variant="secondary" size="small" leadingIcon={RiAddLine} onClick={() => setEditing("new")}>
+            {t("common.add")}
+          </Button>
+        ) : undefined
       }
     >
       <ul className="-my-1 flex flex-col">
         {profiles.map((p) => (
           <li key={p.id} className="flex items-center gap-3 py-1.5">
             <UserAvatar name={p.name} color={p.color} size="lg" />
-            <span className="min-w-0 flex-1 truncate text-body-medium text-text-primary">{p.name}</span>
-            <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editMember")} onClick={() => setEditing(p)} />
-            <Button className="tap"
-              variant="secondary"
-              size="small"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={t("settings.deleteMember")}
-              disabled={p.id === me.id}
-              onClick={() => setDeleting(p)}
-            />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-body-medium text-text-primary">{p.name}</span>
+              {/* Admins see whose Google account is connected; a missing email means they can't sign in yet. */}
+              {isAdmin ? (
+                <span className="truncate text-body-2-regular text-text-tertiary">
+                  {p.email ? <bdi dir="ltr">{p.email}</bdi> : t("settings.noEmail")}
+                  {p.email && !p.auth_user_id ? `, ${t("settings.notSignedIn")}` : ""}
+                </span>
+              ) : null}
+            </span>
+            {isAdmin ? (
+              <>
+                <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editMember")} onClick={() => setEditing(p)} />
+                <Button
+                  className="tap"
+                  variant="secondary"
+                  size="small"
+                  iconOnly
+                  leadingIcon={RiDeleteBinLine}
+                  aria-label={t("settings.deleteMember")}
+                  disabled={p.id === me.id}
+                  onClick={() => setDeleting(p)}
+                />
+              </>
+            ) : null}
           </li>
         ))}
       </ul>

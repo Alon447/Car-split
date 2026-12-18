@@ -9,9 +9,14 @@ const TABLE_KEYS = {
   bookings: queryKeys.bookings,
 } as const;
 
-/** Any change made by anyone refreshes the matching queries on every open device. */
-export function useRealtimeSync() {
+/**
+ * Any change made by anyone refreshes the matching queries on every open device.
+ * Realtime only delivers rows the signed-in user may read (RLS), so this
+ * (re)subscribes per account and does nothing when signed out.
+ */
+export function useRealtimeSync(userId: string | undefined) {
   useEffect(() => {
+    if (!userId) return;
     let channel = subscribe();
 
     function subscribe() {
@@ -36,5 +41,5 @@ export function useRealtimeSync() {
       document.removeEventListener("visibilitychange", onVisible);
       void supabase.removeChannel(channel);
     };
-  }, []);
+  }, [userId]);
 }

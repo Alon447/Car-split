@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Navigate, Outlet } from "react-router";
 import { useTranslation } from "react-i18next";
 import { RiAddLine } from "@remixicon/react";
@@ -12,10 +12,19 @@ import { syncPush } from "@/lib/push";
 import { BottomTabs } from "./BottomTabs";
 import { SideNav } from "./SideNav";
 
+const NotFamilyPage = lazy(() => import("@/features/people/LoginPage").then((m) => ({ default: m.NotFamilyPage })));
+
+/** Route guard: signed out → /login; signed in but not a family member → explain. */
 export function AppShell() {
-  const { me, isLoading } = useCurrentUser();
+  const { session, me, isLoading } = useCurrentUser();
   if (isLoading) return <FullScreenSpinner />;
-  if (!me) return <Navigate to="/welcome" replace />;
+  if (!session) return <Navigate to="/login" replace />;
+  if (!me)
+    return (
+      <Suspense fallback={<FullScreenSpinner />}>
+        <NotFamilyPage />
+      </Suspense>
+    );
   return <Shell />;
 }
 

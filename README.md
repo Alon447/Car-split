@@ -47,11 +47,33 @@ npx supabase link --project-ref zkbqqpjkjxypbkvanxqm
 npx supabase db push --include-seed   # creates the tables and the sample family/cars
 ```
 
-Then rename the people and cars in the app (Settings), or delete them and add
-your own.
-
 To use the hosted database while developing, delete `.env.development.local`.
 `npm run dev` then reads `.env.local`.
+
+### Turn on Google sign-in
+
+Only people whose Gmail address is in the family list can sign in. Do this once:
+
+1. **Google Cloud Console → Google Auth Platform** (new project "Car-split"):
+   - **Branding:** app name and your email. **Audience:** External, then **Publish app**
+     (or add the family's Gmail addresses as test users). **Data Access:** add the `openid` scope.
+   - **Clients → Create client → Web application.** Authorized JavaScript origins:
+     `http://localhost:5173` and your Vercel URL. Authorized redirect URI:
+     `https://zkbqqpjkjxypbkvanxqm.supabase.co/auth/v1/callback`. Copy the Client ID and secret.
+2. **Supabase → Authentication → Sign In / Providers:** turn on **Google** and paste the
+   ID and secret. Turn **off Email** (the app never uses it; this closes the door to
+   password sign-ups).
+3. **Supabase → Authentication → URL Configuration:** Site URL = your Vercel URL. Redirect URLs:
+   `https://<your-vercel-url>/login` and `http://localhost:5173/login`.
+4. **Make yourself the admin.** Supabase **SQL Editor** (use your own Gmail):
+   ```sql
+   update public.profiles set email = 'you@gmail.com', role = 'admin' where name = 'Alon';
+   ```
+5. Sign in with Google, then in **Settings → Family members** rename the sample people and
+   give each one their Gmail address. They can sign in from then on.
+
+If someone sees "This Google account isn't part of the family", their Gmail address
+isn't on a member yet (or is spelled differently).
 
 ### Turn on notifications in the hosted project
 
@@ -88,5 +110,5 @@ Without these steps the app works normally, just without notifications.
 5. In the app, go to **Settings → Notifications** on each phone. On iPhone this only
    works from the Home Screen app (iOS 16.4 or later), not in Safari.
 
-> **No login yet.** Anyone with the URL can see and change bookings. Keep the
-> link within the family until Google sign-in (Phase 9) is added.
+Locally (`npm run dev`), the login page also shows test buttons that sign in as the
+sample family without Google. They exist only in development builds.

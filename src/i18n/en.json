@@ -30,12 +30,6 @@
     "conflict": "Someone just booked this car for that time.",
     "undo": "Undo"
   },
-  "welcome": {
-    "title": "Who are you?",
-    "subtitle": "Pick your name. You can switch later in Settings.",
-    "empty": "No family members yet. Add the first one:",
-    "addFirst": "Add member"
-  },
   "status": {
     "available": "Available",
     "inUse": "In use",
@@ -159,7 +153,6 @@
   "settings": {
     "title": "Settings",
     "me": "Me",
-    "switchUser": "Switch person",
     "language": "Language",
     "theme": "Appearance",
     "members": "Family members",
@@ -180,7 +173,13 @@
     "nameRequired": "Enter a name.",
     "install": "Install on your phone",
     "installText": "iPhone: Share → Add to Home Screen. Android: menu → Install app.",
-    "noLoginNote": "There is no login yet, so anyone with this link can make changes. Google sign-in comes later."
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as",
+    "email": "Google email",
+    "emailHint": "The Gmail address they sign in with.",
+    "emailInvalid": "Enter an email address, like dana@gmail.com.",
+    "noEmail": "No email yet: can't sign in",
+    "notSignedIn": "hasn't signed in yet"
   },
   "notifications": {
     "title": "Notifications",
@@ -199,5 +198,18 @@
     "4": "Thu",
     "5": "Fri",
     "6": "Sat"
+  },
+  "login": {
+    "subtitle": "Who has which family car, and when.",
+    "google": "Continue with Google",
+    "notFamily": "This Google account isn't part of the family. Ask a family admin to add your Gmail address in Settings, then try again.",
+    "notFamilyTitle": "Not part of the family yet",
+    "notFamilyText": "You're signed in as {{email}}, but that email isn't on the family list. Ask a family admin to add it in Settings.",
+    "otherAccount": "Use another account"
+  },
+  "errors": {
+    "notFamily": "This account isn't part of the family.",
+    "adminOnly": "Only a family admin can do that.",
+    "duplicate": "That is already used by someone else in the family."
   }
 }

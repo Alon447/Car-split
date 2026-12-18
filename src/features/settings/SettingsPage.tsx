@@ -1,6 +1,6 @@
-import { useNavigate } from "react-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { RiErrorWarningLine, RiSmartphoneLine, RiUserSharedLine } from "@remixicon/react";
+import { RiLogoutBoxLine, RiSmartphoneLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { ThemeToggle } from "@/components/application/theme/theme-toggle";
 import { LanguageSwitch } from "@/components/app/LanguageSwitch";
@@ -8,7 +8,6 @@ import { PageHeader } from "@/components/app/PageHeader";
 import { Section } from "@/components/app/Section";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useCurrentUser, useMe } from "@/features/people/CurrentUser";
-import { useState } from "react";
 import { MemberDialog } from "@/features/people/MemberDialog";
 import { CarsSection } from "./CarsSection";
 import { MembersSection } from "./MembersSection";
@@ -16,9 +15,8 @@ import { NotificationsSection } from "./NotificationsSection";
 
 export function SettingsPage() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const me = useMe();
-  const { setMe } = useCurrentUser();
+  const { session, signOut } = useCurrentUser();
   const [editingMe, setEditingMe] = useState(false);
 
   return (
@@ -34,16 +32,13 @@ export function SettingsPage() {
               {t("common.edit")}
             </Button>
           </div>
-          <Button
-            variant="secondary"
-            leadingIcon={RiUserSharedLine}
-            className="tap mt-4 w-full"
-            onClick={() => {
-              setMe(null);
-              navigate("/welcome");
-            }}
-          >
-            {t("settings.switchUser")}
+          {session?.user.email ? (
+            <p className="mt-2 text-body-2-regular text-text-tertiary">
+              {t("settings.signedInAs")} <bdi dir="ltr">{session.user.email}</bdi>
+            </p>
+          ) : null}
+          <Button variant="secondary" leadingIcon={RiLogoutBoxLine} className="tap mt-4 w-full" onClick={() => void signOut()}>
+            {t("settings.signOut")}
           </Button>
           <MemberDialog isOpen={editingMe} onOpenChange={setEditingMe} member={me} />
         </Section>
@@ -68,10 +63,6 @@ export function SettingsPage() {
           </p>
         </Section>
 
-        <p className="flex gap-2 px-1 text-body-2-regular text-text-tertiary">
-          <RiErrorWarningLine className="size-4 shrink-0" aria-hidden />
-          {t("settings.noLoginNote")}
-        </p>
       </div>
     </>
   );

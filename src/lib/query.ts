@@ -43,6 +43,10 @@ const MESSAGES: Record<string, string> = {
   CS001: "book.inPast",
   CS002: "book.endInPast",
   CS003: "book.alreadyFinished",
+  CS010: "errors.notFamily",
+  CS011: "errors.adminOnly",
+  "42501": "errors.adminOnly", // row-level security refused the write
+  "23505": "errors.duplicate", // e.g. an email already used by another member
 };
 
 /** Show a friendly toast for a failed write. */

@@ -15,7 +15,7 @@ Phases 1–8 are built and checked against the local Supabase. Phase 9 (Google s
 | 6 Schedule day/week | Done |
 | 7 My bookings, car page, settings | Done |
 | 8 PWA, Vercel config, keep-alive | Done. **You:** GitHub push, Vercel import, repo secrets |
-| 9 Google sign-in | Not started |
+| 9 Google sign-in | Done locally (tested with dev sign-in; Google itself needs the OAuth client). **You:** README → "Turn on Google sign-in" |
 | Notifications (Web Push) | Done locally. **You:** hosted setup in README |
 | Faster first load | Done: pages, sheets and toasts load on demand |
 | Hebrew default, Undo cancel, Book again | Done |

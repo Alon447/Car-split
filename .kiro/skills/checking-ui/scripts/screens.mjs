@@ -28,14 +28,14 @@ for (const width of widths) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 360 ? 568 : 780 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, timezoneId: "Asia/Jerusalem" });
   const page = await ctx.newPage();
   const base = "http://localhost:5173";
-  await page.goto(base + "/welcome");
+  await page.goto(base + "/login");
   await page.evaluate(([t, l]) => {
     localStorage.clear();
     localStorage.setItem("boardui:theme", t);
     localStorage.setItem("i18nextLng", l);
   }, [theme, lang]);
-  await page.goto(base + "/welcome");
-  await page.getByRole("button", { name: /Alon/ }).click();
+  await page.goto(base + "/login");
+  await page.getByRole("button", { name: "Alon", exact: true }).click(); // local test sign-in
   await page.waitForURL(base + "/");
 
   const check = async (name) => {

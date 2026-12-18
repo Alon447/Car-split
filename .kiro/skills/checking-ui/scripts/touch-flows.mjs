@@ -55,11 +55,14 @@ const measure = async (label) => {
 };
 const tapText = (re) => page.getByText(re).first().tap();
 
-await page.goto(base + "/welcome");
+await page.goto(base + "/login");
 await page.evaluate((l) => { localStorage.clear(); localStorage.setItem("i18nextLng", l); }, lang);
-await page.goto(base + "/welcome");
-await measure("welcome");
-await page.getByRole("button", { name: /Alon/ }).tap();
+// 0. Signed out, the app only shows the login page.
+await page.goto(base + "/my");
+await page.waitForURL(base + "/login");
+console.log("signed out goes to login:", (await page.getByRole("button", { name: L ? /Google/ : /Continue with Google/ }).count()) ? "PASS" : "FAIL");
+await measure("login");
+await page.getByRole("button", { name: "Alon", exact: true }).tap(); // local test sign-in
 await page.waitForURL(base + "/");
 await measure("now");
 
@@ -141,6 +144,17 @@ await page.touchscreen.tap(L ? 150 : width - 60, box.y + box.height / 2);
 await page.waitForTimeout(600);
 console.log("tap empty slot opens booking:", (await page.getByRole("dialog").count()) ? "PASS" : "FAIL");
 await shot("slot-tap");
+
+// Sign out returns to the login page; signing back in keeps the bookings.
+await page.goto(base + "/settings");
+await page.getByRole("button", { name: L ? /^התנתקות$/ : /^Sign out$/ }).tap();
+await page.waitForURL(base + "/login");
+await page.getByRole("button", { name: "Alon", exact: true }).tap();
+await page.waitForURL(base + "/");
+await page.getByRole("listitem").nth(2).waitFor({ timeout: 8000 }).catch(() => {});
+const rows = await page.getByRole("listitem").count();
+console.log("sign out and back in:", rows >= 3 ? "PASS" : `FAIL (${rows} car rows)`);
+await shot("signed-back-in");
 
 // WCAG 1.4.10 Reflow with real data on screen: the page itself must never scroll sideways.
 await page.goto(base + "/");

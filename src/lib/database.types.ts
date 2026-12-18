@@ -117,14 +117,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "color": number,"created_at": string,"email": string | null,"id": string,"name": string,"role": string
+                    "auth_user_id": string | null,"color": number,"created_at": string,"email": string | null,"id": string,"name": string,"role": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "color"?: number,"created_at"?: string,"email"?: string | null,"id"?: string,"name": string,"role"?: string
+                    "auth_user_id"?: string | null,"color"?: number,"created_at"?: string,"email"?: string | null,"id"?: string,"name": string,"role"?: string
                   }
                   Update: {
-                    "color"?: number,"created_at"?: string,"email"?: string | null,"id"?: string,"name"?: string,"role"?: string
+                    "auth_user_id"?: string | null,"color"?: number,"created_at"?: string,"email"?: string | null,"id"?: string,"name"?: string,"role"?: string
                   }
                   Relationships: [
                     

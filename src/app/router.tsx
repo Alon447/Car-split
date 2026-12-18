@@ -5,7 +5,7 @@ import { AppShell } from "./layout/AppShell";
 // The Now page ships with the app. Every other page downloads the first
 // time it is opened, so the app starts faster on phones.
 export const router = createBrowserRouter([
-  { path: "/welcome", lazy: () => import("@/features/people/WelcomePage").then((m) => ({ Component: m.WelcomePage })) },
+  { path: "/login", lazy: () => import("@/features/people/LoginPage").then((m) => ({ Component: m.LoginPage })) },
   {
     element: <AppShell />,
     children: [

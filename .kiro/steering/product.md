@@ -13,9 +13,14 @@ A family app: 5 people share 3 cars. It answers "which car is free right now, wh
 - "Return" ends an in-progress booking now. "Cancel" deletes one that hasn't started (with Undo).
 - Times are stored UTC (`timestamptz`), shown in the device's time zone, 24-hour, snapped to 15 minutes.
 
-## Not yet
-- No login: a "Who are you?" picker stores the person per device, and RLS allows the publishable key everything (`family_access` policies). Google sign-in (Phase 9) replaces both. Don't build features that depend on real identity until then.
-- Planned next: fuel/mileage on return, calendar export. See `docs/IMPLEMENTATION.md` (Phases 10–11).
+## Sign-in and permissions
+- **Google sign-in only.** Who may sign in = a `profiles` row with that Gmail address. The first sign-in links the Google account (`profiles.auth_user_id`); any other account is refused by the database (`CS010`) before a user is created. See `supabase/migrations/*_auth.sql`.
+- **Members** read everything, book and change **their own** bookings, edit car notes and their own name/color. **Admins** (`profiles.role = 'admin'`) also edit anyone's bookings and manage members (incl. their emails) and cars. The UI hides what you can't do; RLS and triggers enforce it (`CS011`).
+- Signed out, the database returns nothing (no `anon` policies). The Edge Function uses the service role.
+- Locally, the login page also shows **test sign-in buttons** (dev only, `DevSignIn.tsx`): the sample family has `*.test` emails (`supabase/local.sql`). They are not in production builds.
+
+## Next
+- Planned: fuel/mileage on return, calendar export. See `docs/IMPLEMENTATION.md` (Phases 10–11).
 
 ## Docs
 - `docs/PLAN.md` product plan, `docs/IMPLEMENTATION.md` phases and status, `README.md` setup and deploy.

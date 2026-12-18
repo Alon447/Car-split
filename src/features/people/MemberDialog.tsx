@@ -6,42 +6,42 @@ import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/mo
 import { ColorSwatches } from "@/components/app/ColorSwatches";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import type { Profile } from "@/lib/supabase";
-import { useSaveProfile } from "./queries";
+import { useCurrentUser } from "./CurrentUser";
+import { isEmail, useSaveProfile } from "./queries";
 
 interface MemberDialogProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   /** Edit this member, or add a new one when omitted. */
   member?: Profile;
-  onSaved?: (member: Profile) => void;
 }
 
-export function MemberDialog({ isOpen, onOpenChange, member, onSaved }: MemberDialogProps) {
+export function MemberDialog({ isOpen, onOpenChange, member }: MemberDialogProps) {
   return (
     <Modal isOpen={isOpen} onOpenChange={onOpenChange} size="sm">
       {/* Remount the form on every open so it starts from the member's values. */}
-      {isOpen ? <MemberForm member={member} onDone={() => onOpenChange(false)} onSaved={onSaved} /> : null}
+      {isOpen ? <MemberForm member={member} onDone={() => onOpenChange(false)} /> : null}
     </Modal>
   );
 }
 
-function MemberForm({ member, onDone, onSaved }: { member?: Profile; onDone: () => void; onSaved?: (m: Profile) => void }) {
+function MemberForm({ member, onDone }: { member?: Profile; onDone: () => void }) {
   const { t } = useTranslation();
+  const { me } = useCurrentUser();
   const save = useSaveProfile();
+  // The Google email decides who may sign in, so only admins see and change it.
+  const isAdmin = me?.role === "admin";
   const [name, setName] = useState(member?.name ?? "");
   const [color, setColor] = useState(member?.color ?? 1);
+  const [email, setEmail] = useState(member?.email ?? "");
   const [touched, setTouched] = useState(false);
-  const invalid = touched && name.trim() === "";
+  const nameInvalid = touched && name.trim() === "";
+  const emailInvalid = touched && isAdmin && !isEmail(email);
 
   const submit = () => {
     setTouched(true);
-    if (name.trim() === "") return;
-    save.mutate({ id: member?.id, name, color }, {
-      onSuccess: (saved) => {
-        onSaved?.(saved);
-        onDone();
-      },
-    });
+    if (name.trim() === "" || (isAdmin && !isEmail(email))) return;
+    save.mutate({ id: member?.id, name, color, ...(isAdmin ? { email } : {}) }, { onSuccess: onDone });
   };
 
   return (
@@ -63,9 +63,22 @@ function MemberForm({ member, onDone, onSaved }: { member?: Profile; onDone: () 
           onChange={setName}
           maxLength={40}
           autoFocus
-          isInvalid={invalid}
+          isInvalid={nameInvalid}
           errorMessage={t("settings.nameRequired")}
         />
+        {isAdmin ? (
+          <Input
+            label={t("settings.email")}
+            hint={t("settings.emailHint")}
+            type="email"
+            autoComplete="off"
+            value={email}
+            onChange={setEmail}
+            maxLength={120}
+            isInvalid={emailInvalid}
+            errorMessage={t("settings.emailInvalid")}
+          />
+        ) : null}
         <ColorSwatches label={t("common.color")} value={color} onChange={setColor} />
       </ModalBody>
       <ModalFooter>

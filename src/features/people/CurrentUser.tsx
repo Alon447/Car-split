@@ -1,35 +1,53 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import type { Profile } from "@/lib/supabase";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { queryClient } from "@/lib/query";
+import { supabase, type Profile } from "@/lib/supabase";
 import { useProfiles } from "./queries";
 
 /**
- * Stand-in for login: the device remembers which family member is using it.
- * Replaced by the Google session in Phase 9.
+ * Who is signed in. `session` is the Supabase (Google) session; `me` is the
+ * family member linked to it by email (see supabase/migrations/*_auth.sql).
+ * A session without `me` means the account isn't (or is no longer) in the family.
  */
-const STORAGE_KEY = "carsplit:me";
-
 interface CurrentUser {
+  session: Session | null;
   me: Profile | null;
   isLoading: boolean;
-  setMe: (id: string | null) => void;
+  signOut: () => Promise<void>;
 }
 
 const CurrentUserContext = createContext<CurrentUser | null>(null);
 
 export function CurrentUserProvider({ children }: { children: ReactNode }) {
-  const { data: profiles, isLoading } = useProfiles();
-  const [meId, setMeId] = useState(() => localStorage.getItem(STORAGE_KEY));
+  const [session, setSession] = useState<Session | null>(null);
+  const [sessionLoading, setSessionLoading] = useState(true);
 
-  const setMe = (id: string | null) => {
-    if (id) localStorage.setItem(STORAGE_KEY, id);
-    else localStorage.removeItem(STORAGE_KEY);
-    setMeId(id);
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setSessionLoading(false);
+    });
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next);
+      // Data is per account: drop everything cached for the previous one.
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT") queryClient.clear();
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const userId = session?.user.id;
+  const { data: profiles, isLoading: profilesLoading } = useProfiles(!!userId);
+  const me = profiles?.find((p) => p.auth_user_id === userId) ?? null;
+
+  const value: CurrentUser = {
+    session,
+    me,
+    isLoading: sessionLoading || (!!userId && profilesLoading),
+    signOut: async () => {
+      await supabase.auth.signOut();
+    },
   };
-
-  // A removed member falls back to the picker.
-  const me = profiles?.find((p) => p.id === meId) ?? null;
-
-  return <CurrentUserContext.Provider value={{ me, isLoading, setMe }}>{children}</CurrentUserContext.Provider>;
+  return <CurrentUserContext.Provider value={value}>{children}</CurrentUserContext.Provider>;
 }
 
 export function useCurrentUser(): CurrentUser {
@@ -38,7 +56,7 @@ export function useCurrentUser(): CurrentUser {
   return value;
 }
 
-/** The signed-in person. Only call below the route guard, where it is always set. */
+/** The signed-in family member. Only call below the route guard, where it is always set. */
 export function useMe(): Profile {
   const { me } = useCurrentUser();
   if (!me) throw new Error("No current user");
