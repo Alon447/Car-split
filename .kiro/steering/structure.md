@@ -25,7 +25,8 @@ supabase/
   migrations/     Ordered SQL; seed.sql (empty on purpose); local.sql (local-only settings + sample accounts, groups, cars)
   templates/      code.html, the sign-in code email
   functions/notify/   Web Push sender (Deno)
-scripts/          check-i18n.mjs
+scripts/          check-i18n.mjs, make-icons.mjs (logo + PWA icons from assets/logo-source.png)
+assets/           logo-source.png (the original logo artwork)
 docs/             PLAN.md, IMPLEMENTATION.md
 .kiro/            steering/, skills/, agents/
 ```

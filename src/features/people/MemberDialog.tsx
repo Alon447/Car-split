@@ -9,7 +9,7 @@ import { PhotoButtons, usePhotoDraft } from "@/components/app/PhotoPicker";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useGroup, useMe } from "@/features/groups/CurrentGroup";
 import type { Profile } from "@/lib/supabase";
-import { useSaveMyPhoto, useSaveName, useUpdateMember } from "./queries";
+import { useSavePhoto, useSaveName, useUpdateMember } from "./queries";
 
 interface MemberDialogProps {
   isOpen: boolean;
@@ -19,8 +19,8 @@ interface MemberDialogProps {
 
 /**
  * Edit a person in the current group.
- * Yourself: your name (the same in every group) and your color here.
- * Admins, for someone else: their color here and whether they're an admin.
+ * Yourself: your photo and name (the same in every group) and your color here.
+ * Admins, for someone else: their photo, their color here and whether they're an admin.
  */
 export function MemberDialog({ isOpen, onOpenChange, member }: MemberDialogProps) {
   return (
@@ -37,9 +37,10 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
   const { group } = useGroup();
   const saveName = useSaveName();
   const update = useUpdateMember();
-  const savePhoto = useSaveMyPhoto();
+  const savePhoto = useSavePhoto();
   const isMe = member.id === me.id;
   const canSetRole = me.role === "admin" && !isMe;
+  const canSetPhoto = isMe || me.role === "admin";
   const [name, setName] = useState(member.name);
   const [color, setColor] = useState(member.color);
   const [admin, setAdmin] = useState(member.role === "admin");
@@ -52,7 +53,7 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
     if (isMe && name.trim() === "") return;
     try {
       if (isMe && name.trim() !== member.name) await saveName.mutateAsync({ id: member.id, name });
-      if (isMe && photo) await savePhoto.mutateAsync({ id: member.id, file: photo.file, oldPath: member.avatarPath });
+      if (canSetPhoto && photo) await savePhoto.mutateAsync({ id: member.id, file: photo.file, oldPath: member.avatarPath });
       const role = canSetRole ? (admin ? "admin" : "member") : member.role;
       if (color !== member.color || role !== member.role) {
         await update.mutateAsync({ groupId: group.id, profileId: member.id, color, role });
@@ -81,7 +82,7 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
             src={photo?.url}
             size="xl"
           />
-          {isMe ? (
+          {canSetPhoto ? (
             <PhotoButtons hasPhoto={photo ? !!photo.file : !!member.avatarPath} onChange={setPhoto} isDisabled={pending} />
           ) : null}
         </div>

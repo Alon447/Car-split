@@ -72,7 +72,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
       <div className="flex w-full max-w-md justify-end">
         <LanguageSwitch />
       </div>
-      <img src="/icon.svg" alt="" className="mt-10 size-16" />
+      <img src="/logo.png" alt="" className="mt-10 size-16" />
       {children}
     </div>
   );

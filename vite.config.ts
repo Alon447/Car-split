@@ -12,7 +12,8 @@ export default defineConfig({
     // data always comes live from Supabase.
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["icon.svg", "apple-touch-icon.png"],
+      // Icons: node scripts/make-icons.mjs (from assets/logo-source.png).
+      includeAssets: ["logo.png", "apple-touch-icon.png"],
       manifest: {
         name: "Car-split",
         short_name: "Car-split",

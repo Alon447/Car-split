@@ -22,7 +22,7 @@ export function SideNav() {
   return (
     <aside className="sticky top-0 hidden h-dvh w-20 shrink-0 flex-col items-center gap-6 border-e border-separator-border bg-background-primary-default px-2 py-4 md:flex lg:w-60 lg:items-stretch lg:px-4">
       <div className="flex items-center gap-2 lg:px-2 lg:pt-1">
-        <img src="/icon.svg" alt="" className="size-8 lg:size-7" />
+        <img src="/logo.png" alt="" className="size-8 lg:size-7" />
         <span className="hidden text-headline-semibold text-text-primary lg:inline">{t("app.name")}</span>
       </div>
       <GroupSwitcher className="-my-3 hidden self-start lg:inline-flex" />

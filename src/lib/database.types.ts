@@ -265,6 +265,9 @@ isOneToOne: false
                            },
 "join_group":
 { Args: { "p_token": string }; Returns: string
+                           },
+"set_member_avatar":
+{ Args: { "p_path": string,"p_profile": string }; Returns: undefined
                            }
           }
           Enums: {
