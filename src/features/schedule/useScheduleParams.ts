@@ -1,11 +1,12 @@
 import { useSearchParams } from "react-router";
 import { format, isValid, parseISO, startOfDay } from "date-fns";
+import type { By } from "./lanes";
 
 export type View = "day" | "week" | "month" | "list";
 const VIEWS: readonly View[] = ["day", "week", "month", "list"];
 
 /**
- * Schedule's view, date and person filter live in the URL (`/schedule?view=list&person=…`),
+ * Schedule's view, date, person filter and rows (`by=person`) live in the URL (`/schedule?view=list&person=…`),
  * so links can open a view and reloading or coming back keeps it. Booking sheets add
  * their own params next to these.
  */
@@ -16,8 +17,9 @@ export function useScheduleParams() {
   const parsed = params.get("date") ? parseISO(params.get("date")!) : null;
   const anchor = parsed && isValid(parsed) ? startOfDay(parsed) : startOfDay(new Date());
   const person = params.get("person");
+  const by: By = params.get("by") === "person" ? "person" : "car";
 
-  const update = (patch: { view?: View; anchor?: Date; person?: string | null }) =>
+  const update = (patch: { view?: View; anchor?: Date; person?: string | null; by?: By }) =>
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev);
@@ -30,6 +32,10 @@ export function useScheduleParams() {
           if (today) next.delete("date");
           else next.set("date", format(patch.anchor, "yyyy-MM-dd"));
         }
+        if (patch.by) {
+          if (patch.by === "person") next.set("by", "person");
+          else next.delete("by");
+        }
         if (patch.person !== undefined) {
           if (patch.person) next.set("person", patch.person);
           else next.delete("person");
@@ -39,5 +45,5 @@ export function useScheduleParams() {
       { replace: true },
     );
 
-  return { view, anchor, person, update };
+  return { view, anchor, person, by, update };
 }

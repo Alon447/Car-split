@@ -187,6 +187,31 @@ console.log("book from a day in the list:", (await tomorrowChip.getAttribute("ar
 await offscreen("book from list");
 await page.keyboard.press("Escape");
 
+// 7. Schedule by person: who takes which car, and when. Rows (Day) / columns (Week) are people.
+const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+await page.goto(`${base}/schedule?view=week`);
+await page.getByRole("radio", { name: L ? /^לפי אדם$/ : /^By person$/ }).tap();
+await page.waitForURL(/by=person/);
+await page.waitForTimeout(800);
+await measure("week by person");
+await shot("week-by-person");
+const kiaBlocks = await main.getByRole("button", { name: /^Kia Picanto/ }).count();
+console.log("week by person names the car:", kiaBlocks >= 1 ? `PASS (${kiaBlocks})` : "FAIL");
+await page.goto(`${base}/schedule?by=person&date=${tomorrowIso}`);
+await page.waitForTimeout(800);
+const rowsByPerson = page.locator("div.relative.h-14");
+const tapRow = async (i) => {
+  const b = await rowsByPerson.nth(i).boundingBox();
+  await page.touchscreen.tap(L ? 150 : width - 60, b.y + b.height / 2);
+  await page.waitForTimeout(600);
+  return page.getByRole("dialog").count();
+};
+const otherRow = await tapRow(1); // someone else's row: tapping a gap books nothing
+const ownRow = await tapRow(0); // your own row, first
+console.log("day by person: only your own row books on tap:", otherRow === 0 && ownRow === 1 ? "PASS" : `FAIL (other ${otherRow}, own ${ownRow})`);
+await shot("day-by-person");
+await page.keyboard.press("Escape");
+
 // Sign out returns to the login page; signing back in keeps the bookings.
 await page.goto(base + "/settings");
 await page.getByRole("button", { name: L ? /^התנתקות$/ : /^Sign out$/ }).tap();

@@ -19,6 +19,7 @@ import { useMe } from "@/features/groups/CurrentGroup";
 import { GroupSwitcher } from "@/features/groups/GroupSwitcher";
 import { useProfileMap } from "@/features/people/queries";
 import { DayTimeline } from "@/features/schedule/DayTimeline";
+import { carLanes } from "@/features/schedule/lanes";
 import { CarRow } from "./CarRow";
 import { NoCars } from "./NoCars";
 
@@ -110,7 +111,7 @@ export function NowPage() {
                 </ChoiceChip>
               ))}
             </div>
-            <DayTimeline day={day} cars={cars} bookings={bookings} people={people} now={now} />
+            <DayTimeline day={day} lanes={carLanes(cars)} cars={cars} bookings={bookings} people={people} now={now} />
           </Section>
         ) : null}
       </div>

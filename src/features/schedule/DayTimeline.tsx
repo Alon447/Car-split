@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 import { addDays, startOfDay } from "date-fns";
+import { CarAvatar } from "@/components/app/CarAvatar";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useDirection } from "@/components/foundations/direction/direction";
 import { useLang } from "@/i18n/useLang";
@@ -9,6 +10,7 @@ import { HOUR, MINUTE, formatTime, formatTimeRange } from "@/lib/time";
 import { cx } from "@/utils/cx";
 import { endOf, startOf } from "@/features/bookings/availability";
 import { useSheet } from "@/features/bookings/sheets";
+import type { By, Lane } from "./lanes";
 
 const HOUR_WIDTH = 56; // px
 const DAY_WIDTH = HOUR_WIDTH * 24;
@@ -16,6 +18,9 @@ const SLOT_MINUTES = 30;
 
 interface DayTimelineProps {
   day: Date;
+  /** The rows: one per car (default) or one per person. */
+  lanes: Lane[];
+  by?: By;
   cars: Car[];
   bookings: Booking[];
   people: Map<string, Profile>;
@@ -23,15 +28,16 @@ interface DayTimelineProps {
 }
 
 /**
- * One row per car, hours along the inline axis. Positions use
+ * One row per car (or per person), hours along the inline axis. Positions use
  * inset-inline-start, so in Hebrew the day runs right to left.
  * Tap a booking to open it, or an empty spot to book from there.
  */
-export function DayTimeline({ day, cars, bookings, people, now }: DayTimelineProps) {
+export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, now }: DayTimelineProps) {
   const { locale } = useLang();
   const direction = useDirection();
   const { open } = useSheet();
   const anchorRef = useRef<HTMLSpanElement>(null);
+  const carById = new Map(cars.map((c) => [c.id, c]));
   const dayStart = startOfDay(day);
   const dayEnd = addDays(dayStart, 1);
   const isToday = now >= dayStart && now < dayEnd;
@@ -44,24 +50,25 @@ export function DayTimeline({ day, cars, bookings, people, now }: DayTimelinePro
     anchorRef.current?.scrollIntoView({ inline: "start", block: "nearest" });
   }, [anchorHour, dayMs]);
 
-  const bookFromClick = (car: Car, e: MouseEvent<HTMLDivElement>) => {
+  const bookFromClick = (lane: Lane, e: MouseEvent<HTMLDivElement>) => {
+    if (!lane.canBook) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const offset = direction === "rtl" ? rect.right - e.clientX : e.clientX - rect.left;
     const minutes = Math.floor(((offset / rect.width) * 24 * 60) / SLOT_MINUTES) * SLOT_MINUTES;
     let start = new Date(dayStart.getTime() + minutes * MINUTE);
     if (start < now) start = new Date(Math.ceil(now.getTime() / (15 * MINUTE)) * 15 * MINUTE);
     const end = new Date(start.getTime() + 2 * HOUR);
-    open({ kind: "book", car: car.id, start: start.toISOString(), end: end.toISOString() });
+    open({ kind: "book", car: lane.carId, start: start.toISOString(), end: end.toISOString() });
   };
 
   return (
     <div className="flex overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-card">
-      {/* Car names stay put while the hours scroll. */}
+      {/* Row names stay put while the hours scroll. */}
       <div className="w-24 shrink-0 border-e border-separator-border">
         <div className="h-8 border-b border-separator-border" />
-        {cars.map((car) => (
-          <div key={car.id} className="flex h-14 items-center gap-1.5 border-b border-separator-border px-2 last:border-b-0">
-            <span className="line-clamp-2 text-caption-1-medium text-text-primary">{car.name}</span>
+        {lanes.map((lane) => (
+          <div key={lane.id} className="flex h-14 items-center gap-1.5 border-b border-separator-border px-2 last:border-b-0">
+            {lane.label}
           </div>
         ))}
       </div>
@@ -87,11 +94,11 @@ export function DayTimeline({ day, cars, bookings, people, now }: DayTimelinePro
             ))}
           </div>
 
-          {cars.map((car) => (
+          {lanes.map((lane) => (
             <div
-              key={car.id}
-              className="relative h-14 cursor-pointer border-b border-separator-border last:border-b-0"
-              onClick={(e) => bookFromClick(car, e)}
+              key={lane.id}
+              className={cx("relative h-14 border-b border-separator-border last:border-b-0", lane.canBook ? "cursor-pointer" : "cursor-default")}
+              onClick={(e) => bookFromClick(lane, e)}
             >
               {Array.from({ length: 23 }, (_, h) => (
                 <span
@@ -101,39 +108,44 @@ export function DayTimeline({ day, cars, bookings, people, now }: DayTimelinePro
                   style={{ insetInlineStart: (h + 1) * HOUR_WIDTH }}
                 />
               ))}
-              {bookings
-                .filter((b) => b.car_id === car.id)
-                .map((b) => {
-                  const start = startOf(b) < dayStart ? dayStart : startOf(b);
-                  const end = endOf(b) > dayEnd ? dayEnd : endOf(b);
-                  const person = people.get(b.user_id);
-                  return (
-                    <button
-                      key={b.id}
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        open({ kind: "booking", id: b.id });
-                      }}
-                      title={`${person?.name ?? ""} ${formatTimeRange(startOf(b), endOf(b), locale)}`}
-                      className={cx(
-                        "absolute inset-y-1.5 flex items-center gap-1.5 overflow-hidden rounded-lg border-s-4 px-1.5 text-start outline-none",
-                        "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                        colorClasses(person?.color).soft,
-                      )}
-                      style={{ insetInlineStart: `${pct(start)}%`, width: `max(${pct(end) - pct(start)}%, 6px)` }}
-                    >
-                      {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null}
-                      <span className="flex min-w-0 flex-col leading-none">
-                        <span className="truncate text-caption-1-semibold text-text-primary">{person?.name}</span>
-                        {/* LTR box so a short block cuts the end ("16:34–18:…"), not the start, in Hebrew too. */}
-                        <span dir="ltr" className="max-w-full self-start truncate text-caption-2-regular text-text-secondary tabular-nums">
-                          {formatTime(startOf(b), locale)}–{formatTime(endOf(b), locale)}
-                        </span>
+              {bookings.filter(lane.has).map((b) => {
+                const start = startOf(b) < dayStart ? dayStart : startOf(b);
+                const end = endOf(b) > dayEnd ? dayEnd : endOf(b);
+                const person = people.get(b.user_id);
+                const car = carById.get(b.car_id);
+                // By car the block names the person; by person it names the car.
+                const title = by === "car" ? person?.name : car?.name;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      open({ kind: "booking", id: b.id });
+                    }}
+                    title={`${title ?? ""} ${formatTimeRange(startOf(b), endOf(b), locale)}`}
+                    className={cx(
+                      "absolute inset-y-1.5 flex items-center gap-1.5 overflow-hidden rounded-lg border-s-4 px-1.5 text-start outline-none",
+                      "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
+                      colorClasses(person?.color).soft,
+                    )}
+                    style={{ insetInlineStart: `${pct(start)}%`, width: `max(${pct(end) - pct(start)}%, 6px)` }}
+                  >
+                    {by === "car" ? (
+                      person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null
+                    ) : car ? (
+                      <CarAvatar name={car.name} photo={car.avatar_path} size="sm" />
+                    ) : null}
+                    <span className="flex min-w-0 flex-col leading-none">
+                      <span className="truncate text-caption-1-semibold text-text-primary">{title}</span>
+                      {/* LTR box so a short block cuts the end ("16:34–18:…"), not the start, in Hebrew too. */}
+                      <span dir="ltr" className="max-w-full self-start truncate text-caption-2-regular text-text-secondary tabular-nums">
+                        {formatTime(startOf(b), locale)}–{formatTime(endOf(b), locale)}
                       </span>
-                    </button>
-                  );
-                })}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           ))}
 

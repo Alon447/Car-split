@@ -12,9 +12,11 @@ import { formatDay, formatShortDate } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import { useBookingsInRange } from "@/features/bookings/queries";
 import { useCars } from "@/features/cars/queries";
-import { useProfileMap, useProfiles } from "@/features/people/queries";
+import { useMe } from "@/features/groups/CurrentGroup";
+import { useProfiles } from "@/features/people/queries";
 import { AgendaList } from "./AgendaList";
 import { DayTimeline } from "./DayTimeline";
+import { carLanes, usePersonLanes, type By } from "./lanes";
 import { MonthGrid, monthRange } from "./MonthGrid";
 import { useScheduleParams, type View } from "./useScheduleParams";
 import { WeekGrid } from "./WeekGrid";
@@ -39,7 +41,7 @@ const VIEWS = [
 export function SchedulePage() {
   const { t } = useTranslation();
   const { data: profiles = [] } = useProfiles();
-  const { view, anchor, person, update } = useScheduleParams();
+  const { view, anchor, person, by, update } = useScheduleParams();
 
   return (
     <Page width="wide">
@@ -65,6 +67,27 @@ export function SchedulePage() {
 
         {view === "list" ? null : <DateNav view={view} anchor={anchor} onChange={(a) => update({ anchor: a })} />}
 
+        {/* Day and Week can be laid out per person: who takes which car, and when. */}
+        {view === "day" || view === "week" ? (
+          <SegmentedControl
+            aria-label={t("schedule.arrange")}
+            variant="plain"
+            selectedKeys={[by]}
+            onSelectionChange={(keys) => {
+              const next = [...keys][0];
+              if (next) update({ by: next as By });
+            }}
+            className="self-start"
+          >
+            <SegmentedControlItem id="car" className="tap">
+              {t("schedule.byCar")}
+            </SegmentedControlItem>
+            <SegmentedControlItem id="person" className="tap">
+              {t("schedule.byPerson")}
+            </SegmentedControlItem>
+          </SegmentedControl>
+        ) : null}
+
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t("schedule.everyone")}>
           <ChoiceChip active={person === null} onClick={() => update({ person: null })}>
             {t("schedule.everyone")}
@@ -80,7 +103,7 @@ export function SchedulePage() {
         {view === "list" ? (
           <AgendaList person={person} />
         ) : (
-          <Calendar view={view} anchor={anchor} person={person} onPickDay={(day) => update({ view: "day", anchor: day })} />
+          <Calendar view={view} anchor={anchor} person={person} by={by} onPickDay={(day) => update({ view: "day", anchor: day })} />
         )}
       </div>
     </Page>
@@ -117,21 +140,33 @@ function DateNav({ view, anchor, onChange }: { view: Exclude<View, "list">; anch
 }
 
 /** Day, Week and Month: one window of time at a time. */
-function Calendar({ view, anchor, person, onPickDay }: { view: Exclude<View, "list">; anchor: Date; person: string | null; onPickDay: (day: Date) => void }) {
+interface CalendarProps {
+  view: Exclude<View, "list">;
+  anchor: Date;
+  person: string | null;
+  by: By;
+  onPickDay: (day: Date) => void;
+}
+
+function Calendar({ view, anchor, person, by, onPickDay }: CalendarProps) {
   const { t } = useTranslation();
   const now = useNow();
-  const people = useProfileMap();
+  const me = useMe();
+  const { data: profiles = [] } = useProfiles();
+  const people = new Map(profiles.map((p) => [p.id, p]));
   const { data: cars = [] } = useCars();
   const [from, to] = rangeOf(view, anchor);
   const { data: all = [] } = useBookingsInRange(from, to);
   const bookings = person ? all.filter((b) => b.user_id === person) : all;
+  const personLanes = usePersonLanes(person ? profiles.filter((p) => p.id === person) : profiles, me.id);
+  const lanes = by === "person" ? personLanes : carLanes(cars);
 
   return (
     <>
       {view === "day" ? (
-        <DayTimeline day={anchor} cars={cars} bookings={bookings} people={people} now={now} />
+        <DayTimeline day={anchor} lanes={lanes} by={by} cars={cars} bookings={bookings} people={people} now={now} />
       ) : view === "week" ? (
-        <WeekGrid weekStart={from} cars={cars} bookings={bookings} people={people} now={now} />
+        <WeekGrid weekStart={from} lanes={lanes} by={by} cars={cars} bookings={bookings} people={people} now={now} />
       ) : (
         <MonthGrid month={anchor} cars={cars} bookings={bookings} people={people} now={now} onPickDay={(day) => onPickDay(startOfDay(day))} />
       )}
