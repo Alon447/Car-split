@@ -88,6 +88,9 @@ Without these steps the app works normally, just without notifications.
 
 ## Deploy (Vercel, free)
 
+The Vercel project must be linked to **this** repo (`Alon447/Car-split`), branch `main`.
+Release steps, migrations and how to check the link: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 1. Push this repo to GitHub.
 2. On vercel.com, choose **Add New → Project**, import the repo (framework: Vite), and add the env vars
    `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` and `VITE_VAPID_PUBLIC_KEY` (the values in `.env.local`).

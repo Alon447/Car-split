@@ -27,4 +27,4 @@ Groups of people (a family, roommates, a team) share a few cars. It answers "whi
 - Planned: fuel/mileage on return, calendar export. See `docs/IMPLEMENTATION.md` (Phases 10–11).
 
 ## Docs
-- `docs/PLAN.md` product plan, `docs/IMPLEMENTATION.md` phases and status, `README.md` setup and deploy.
+- `docs/PLAN.md` product plan, `docs/IMPLEMENTATION.md` phases and status, `README.md` setup, `docs/DEPLOY.md` releases (Vercel must be linked to `Alon447/Car-split`; push migrations before merging).
