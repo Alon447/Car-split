@@ -9,7 +9,7 @@ import { PhotoButtons, usePhotoDraft } from "@/components/app/PhotoPicker";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useGroup, useMe } from "@/features/groups/CurrentGroup";
 import type { Profile } from "@/lib/supabase";
-import { useSavePhoto, useSaveName, useUpdateMember } from "./queries";
+import { useSaveMyPhoto, useSaveName, useUpdateMember } from "./queries";
 
 interface MemberDialogProps {
   isOpen: boolean;
@@ -20,7 +20,7 @@ interface MemberDialogProps {
 /**
  * Edit a person in the current group.
  * Yourself: your photo and name (the same in every group) and your color here.
- * Admins, for someone else: their photo, their color here and whether they're an admin.
+ * Admins, for someone else: their color here and whether they're an admin.
  */
 export function MemberDialog({ isOpen, onOpenChange, member }: MemberDialogProps) {
   return (
@@ -37,10 +37,10 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
   const { group } = useGroup();
   const saveName = useSaveName();
   const update = useUpdateMember();
-  const savePhoto = useSavePhoto();
+  const savePhoto = useSaveMyPhoto();
   const isMe = member.id === me.id;
   const canSetRole = me.role === "admin" && !isMe;
-  const canSetPhoto = isMe || me.role === "admin";
+  const canSetPhoto = isMe; // a photo is personal: nobody else changes it, admins included
   const [name, setName] = useState(member.name);
   const [color, setColor] = useState(member.color);
   const [admin, setAdmin] = useState(member.role === "admin");

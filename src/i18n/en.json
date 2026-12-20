@@ -96,7 +96,9 @@
     "endInPast": "The end can't be in the past.",
     "alreadyFinished": "This booking already finished and can't be changed.",
     "when": "When?",
-    "addNote": "Add a note"
+    "addNote": "Add a note",
+    "forWhom": "For whom?",
+    "summaryFor": "For {{name}}"
   },
   "booking": {
     "title": "Booking",
@@ -223,7 +225,7 @@
     "yourGroups": "Your groups",
     "new": "New group",
     "created": "Group created",
-    "rename": "Rename",
+    "edit": "Edit group",
     "name": "Group name",
     "namePlaceholder": "e.g. Cohen family",
     "create": "Create group"

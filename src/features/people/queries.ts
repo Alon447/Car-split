@@ -44,16 +44,12 @@ export function useSaveName() {
   });
 }
 
-/**
- * A person's photo, the same in every group: your own, or (admins) someone in your group.
- * `file: null` removes it.
- */
-export function useSavePhoto() {
+/** Your photo, the same in every group. Only you can change it. `file: null` removes it. */
+export function useSaveMyPhoto() {
   return useMutation({
     mutationFn: async ({ id, file, oldPath }: { id: string; file: File | null; oldPath: string | null }) => {
       const path = file ? await uploadAvatar(`users/${id}`, file) : null;
-      // The RPC accepts null to clear; the generated type only says string.
-      const { error } = await supabase.rpc("set_member_avatar", { p_profile: id, p_path: path as string });
+      const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", id);
       if (error) {
         await removeAvatar(path);
         throw error;

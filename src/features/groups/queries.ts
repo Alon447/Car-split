@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { removeAvatar, uploadAvatar } from "@/lib/avatars";
 import { maybe, queryClient, queryKeys, showError, unwrap } from "@/lib/query";
 import { supabase, type Group, type Role } from "@/lib/supabase";
 
@@ -9,10 +10,14 @@ export function useMyGroups(userId: string | undefined) {
     enabled: !!userId,
     queryFn: async (): Promise<Group[]> => {
       const rows = unwrap(
-        await supabase.from("group_members").select("role, color, groups(id, name)").eq("profile_id", userId!),
+        await supabase.from("group_members").select("role, color, groups(id, name, avatar_path)").eq("profile_id", userId!),
       );
       return rows
-        .flatMap((r) => (r.groups ? [{ id: r.groups.id, name: r.groups.name, role: r.role as Role, color: r.color }] : []))
+        .flatMap((r) =>
+          r.groups
+            ? [{ id: r.groups.id, name: r.groups.name, role: r.role as Role, color: r.color, avatarPath: r.groups.avatar_path }]
+            : [],
+        )
         .sort((a, b) => a.name.localeCompare(b.name));
     },
   });
@@ -26,10 +31,24 @@ export function useCreateGroup() {
   });
 }
 
-export function useRenameGroup() {
+/**
+ * Rename a group and change its photo (admins). `photo`: a new file, `null` to remove it,
+ * or leave it out to keep the current one (`oldPhotoPath`).
+ */
+export function useSaveGroup() {
   return useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) =>
-      unwrap(await supabase.from("groups").update({ name: name.trim() }).eq("id", id)),
+    mutationFn: async (input: { id: string; name: string; photo?: File | null; oldPhotoPath?: string | null }) => {
+      const row: { name: string; avatar_path?: string | null } = { name: input.name.trim() };
+      if (input.photo !== undefined) {
+        row.avatar_path = input.photo ? await uploadAvatar(`groups/${input.id}`, input.photo) : null;
+      }
+      const { error } = await supabase.from("groups").update(row).eq("id", input.id);
+      if (error) {
+        await removeAvatar(row.avatar_path);
+        throw error;
+      }
+      if (input.photo !== undefined) await removeAvatar(input.oldPhotoPath);
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.groups }),
     onError: showError,
   });

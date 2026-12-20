@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RiAddLine, RiArrowDownSLine, RiCheckLine } from "@remixicon/react";
 import { Dropdown, DropdownDivider, DropdownItem, DropdownPopover, DropdownTrigger } from "@/components/base/dropdown/dropdown";
+import { GroupAvatar } from "@/components/app/GroupAvatar";
 import { cx } from "@/utils/cx";
 import { useGroup } from "./CurrentGroup";
 import { GroupNameDialog } from "./GroupNameDialog";
@@ -24,6 +25,7 @@ export function GroupSwitcher({ className }: { className?: string }) {
             className,
           )}
         >
+          <GroupAvatar photo={group.avatarPath} />
           <span className="truncate">{group.name}</span>
           <RiArrowDownSLine className={cx("size-5 shrink-0 text-foreground-icon-secondary transition-transform", open && "rotate-180")} aria-hidden />
         </DropdownTrigger>
@@ -38,6 +40,7 @@ export function GroupSwitcher({ className }: { className?: string }) {
                 setOpen(false);
               }}
             >
+              <GroupAvatar photo={g.avatarPath} />
               <span className="min-w-0 flex-1 truncate">{g.name}</span>
               {g.id === group.id ? <RiCheckLine className="size-5 shrink-0 text-text-accent" aria-hidden /> : null}
             </DropdownItem>

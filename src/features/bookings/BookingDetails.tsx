@@ -136,7 +136,7 @@ function Details({ booking }: { booking: Booking }) {
           </div>
         ) : null}
 
-        {canEdit && series && me.id === series.user_id ? (
+        {canEdit && series ? (
           <Button variant="secondary" leadingIcon={RiDeleteBinLine} className="tap self-start" onClick={() => setConfirm("series")}>
             {t("booking.deleteSeries")}
           </Button>

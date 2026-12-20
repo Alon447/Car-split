@@ -30,6 +30,8 @@ export interface Group {
   name: string;
   role: Role;
   color: number;
+  /** The group's photo path in the avatars bucket, or null. */
+  avatarPath: string | null;
 }
 export type Car = Tables["cars"]["Row"];
 export type Booking = Tables["bookings"]["Row"];

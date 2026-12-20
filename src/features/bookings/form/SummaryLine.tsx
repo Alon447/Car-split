@@ -12,13 +12,15 @@ interface SummaryLineProps {
   repeat: boolean;
   days: number;
   carName?: string;
+  /** Set when an admin books for someone else. */
+  forName?: string;
 }
 
 /**
  * What you're about to book, in one line, right above the button:
  * "Kia Picanto, Tomorrow 09:00–13:00" or "Kia Picanto, Sun Mon Tue 07:30–17:00, 12 days".
  */
-export function SummaryLine({ values, start, end, now, repeat, days, carName }: SummaryLineProps) {
+export function SummaryLine({ values, start, end, now, repeat, days, carName, forName }: SummaryLineProps) {
   const { t } = useTranslation();
   const { locale, dayLabels } = useLang();
   let when: string;
@@ -31,6 +33,7 @@ export function SummaryLine({ values, start, end, now, repeat, days, carName }: 
   }
   return (
     <p className="text-body-medium text-text-primary" aria-live="polite">
+      {forName ? `${t("book.summaryFor", { name: forName })}: ` : ""}
       {carName ? `${carName}, ` : ""}
       {when}
     </p>

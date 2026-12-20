@@ -35,7 +35,7 @@ export function GroupPage() {
         actions={
           isAdmin ? (
             <Button className="tap" variant="secondary" size="small" leadingIcon={RiEditLine} onClick={() => setDialog("rename")}>
-              {t("groups.rename")}
+              {t("groups.edit")}
             </Button>
           ) : undefined
         }

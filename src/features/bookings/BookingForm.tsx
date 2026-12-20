@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/base/buttons/button";
 import { DrawerBody, DrawerFooter, DrawerHeader } from "@/components/base/drawer/drawer";
@@ -9,10 +10,11 @@ import { dateToSql, formatShortDate, timeToSql } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import { useCars } from "@/features/cars/queries";
 import { useMe } from "@/features/groups/CurrentGroup";
-import { useProfileMap } from "@/features/people/queries";
+import { useProfiles } from "@/features/people/queries";
 import { CarPicker, useCarOptions } from "./form/CarPicker";
 import { NoteField } from "./form/NoteField";
 import { NowClash } from "./form/NowClash";
+import { PersonPicker } from "./form/PersonPicker";
 import { SummaryLine } from "./form/SummaryLine";
 import { initialValues, useBookingForm, type FormValues } from "./form/useBookingForm";
 import { WhenFields } from "./form/WhenFields";
@@ -47,7 +49,11 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
   const { locale } = useLang();
   const me = useMe();
   const now = useNow(15_000);
-  const people = useProfileMap();
+  const { data: members = [] } = useProfiles();
+  const people = new Map(members.map((p) => [p.id, p]));
+  // Who the booking is for: you, or (admins only) anyone in the group.
+  const canBookForOthers = me.role === "admin" && members.length > 1;
+  const [forId, setForId] = useState(editing?.user_id ?? me.id);
   const { close, open } = useSheet();
   const { data: cars = [] } = useCars();
   const { values, set, start, end, endTime, slots, repeat, error, range } = useBookingForm(initial, editing, now);
@@ -78,7 +84,7 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
       createSeries.mutate(
         {
           car_id: selected,
-          user_id: me.id,
+          user_id: forId,
           weekdays: values.weekdays,
           start_time: timeToSql(values.startTime),
           end_time: timeToSql(endTime),
@@ -100,14 +106,14 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
       );
     } else if (editing) {
       update.mutate(
-        { id: editing.id, car_id: selected, start_at: start.toISOString(), end_at: end.toISOString(), note },
+        { id: editing.id, car_id: selected, user_id: forId, start_at: start.toISOString(), end_at: end.toISOString(), note },
         { onSuccess: () => open({ kind: "booking", id: editing.id }) },
       );
     } else {
       // "Now" starts at the moment of the tap, not when the sheet opened.
       const startAt = values.mode === "now" ? new Date() : start;
       create.mutate(
-        { car_id: selected, user_id: me.id, start_at: startAt.toISOString(), end_at: end.toISOString(), note },
+        { car_id: selected, user_id: forId, start_at: startAt.toISOString(), end_at: end.toISOString(), note },
         {
           onSuccess: () => {
             toast.success(values.mode === "now" ? t("now.taken") : t("book.booked"));
@@ -128,7 +134,7 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
         }}
       >
         <DrawerHeader title={title} closeLabel={t("common.close")} />
-        {/* Top to bottom: when → which car → (optional) note. One main button at the bottom. */}
+        {/* Top to bottom: when → which car → for whom (admins) → (optional) note. One main button at the bottom. */}
         <DrawerBody className="flex flex-col gap-5">
           <WhenFields values={values} set={set} start={start} end={end} now={now} editing={!!editing} />
           {values.mode === "now" ? (
@@ -143,12 +149,14 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
             <CarPicker options={options} value={selected} onChange={(carId) => set({ carId })} />
           )}
 
+          {canBookForOthers ? <PersonPicker people={members} meId={me.id} value={forId} onChange={setForId} /> : null}
+
           <NoteField value={values.note} onChange={(note) => set({ note })} />
         </DrawerBody>
         {/* No Cancel button: the sheet's close button, Escape and swiping down all cancel. */}
         <DrawerFooter className="flex-col items-stretch gap-2">
           {!error ? (
-            <SummaryLine values={values} start={start} end={end} now={now} repeat={repeat} days={slots.length} carName={cars.find((c) => c.id === selected)?.name} />
+            <SummaryLine values={values} start={start} end={end} now={now} repeat={repeat} days={slots.length} carName={cars.find((c) => c.id === selected)?.name} forName={forId !== me.id ? people.get(forId)?.name : undefined} />
           ) : null}
           <Button className="tap w-full" type="submit" disabled={!!error || !selected || pending}>
             {editing ? t("common.save") : values.mode === "now" ? t("book.takeNow") : t("book.book")}

@@ -167,14 +167,14 @@ isOneToOne: false
                   ]
                 },"groups": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"id": string,"name": string
+                    "avatar_path": string | null,"created_at": string,"created_by": string | null,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
+                    "avatar_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     {
@@ -265,9 +265,6 @@ isOneToOne: false
                            },
 "join_group":
 { Args: { "p_token": string }; Returns: string
-                           },
-"set_member_avatar":
-{ Args: { "p_path": string,"p_profile": string }; Returns: undefined
                            }
           }
           Enums: {
