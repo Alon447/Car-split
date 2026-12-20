@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import { RiArrowRightSLine } from "@remixicon/react";
 import { addDays, isSameDay, startOfDay } from "date-fns";
 import { Skeleton } from "@/components/base/skeleton/skeleton";
 import { ChoiceChip } from "@/components/app/ChoiceChip";
@@ -88,7 +90,19 @@ export function NowPage() {
         </div>
 
         {cars?.length ? (
-          <Section title={t("now.thisWeek")} bare>
+          <Section
+            title={t("now.thisWeek")}
+            bare
+            action={
+              <Link
+                to="/schedule?view=list"
+                className="tap inline-flex items-center gap-1 rounded-lg px-1 text-body-medium text-text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                {t("now.seeAll")}
+                <RiArrowRightSLine className="size-5 rtl:-scale-x-100" aria-hidden />
+              </Link>
+            }
+          >
             <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t("now.thisWeek")}>
               {days.map((d, i) => (
                 <ChoiceChip key={d.getTime()} active={isSameDay(d, day)} onClick={() => setDay(d)}>

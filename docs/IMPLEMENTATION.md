@@ -19,6 +19,8 @@ Phases 1–8 are built and checked against the local Supabase. Phase 9 (Google s
 | Notifications (Web Push) | Done locally. **You:** hosted setup in README |
 | Faster first load | Done: pages, sheets and toasts load on demand |
 | Hebrew default, Undo cancel, Book again | Done |
+| Photos (people, cars, groups), admins book for others | Done |
+| Schedule → List: the group's upcoming bookings ([UPCOMING_PLAN.md](UPCOMING_PLAN.md)) | Done |
 | 10 Fuel and mileage | Planned (below) |
 | 11 Calendar | Planned (below) |
 

@@ -49,6 +49,7 @@
     "returnConfirmText": "The car becomes free for everyone right away.",
     "book": "Book",
     "thisWeek": "This week",
+    "seeAll": "See all upcoming",
     "cars": "Cars",
     "noNext": "Nothing booked for you this week.",
     "addCar": "Add a car",
@@ -132,6 +133,10 @@
     "everyone": "Everyone",
     "nothing": "No bookings",
     "month": "Month",
+    "list": "List",
+    "listHint": "Days that aren't listed have nothing booked, so every car is free.",
+    "nothingAhead": "Nothing booked in the next {{count}} days.",
+    "showMore": "Show more, until {{date}}",
     "bookingsCount_one": "1 booking",
     "bookingsCount_other": "{{count}} bookings"
   },

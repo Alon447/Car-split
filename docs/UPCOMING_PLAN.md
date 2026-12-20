@@ -3,7 +3,25 @@
 **Goal:** anyone in the group can look ahead at everything that's booked (all cars, all people)
 and find a free time for their own booking, then book it from there.
 
-Status: **proposal**, waiting for decisions (end of this file).
+Status: **built** on `feature/group-upcoming` with the proposed answers to the questions at the
+end: a List view inside Schedule, 30 days + "Show more", repeating bookings summarized at the top,
+no car filter, Schedule still opens on Day.
+
+### Practice it follows
+
+- An agenda (list) view sits next to the day, week and month grids. It drops the grid and gives a
+  scrollable read of what's next. Month gives range, week gives detail, and the list is for
+  reading ahead ([SaaSUI: calendar & scheduling UX](https://www.saasui.design/blog/saas-calendar-scheduling-ux-patterns)).
+- Bookings are grouped by date in time order, so you scroll instead of changing the visible days
+  ([Telerik: AgendaView](https://www.telerik.com/blogs/agendaview-mode-for-xamarin-forms-calendar)).
+- Days without events are left out, as in Google Calendar's Schedule view
+  ([Google Calendar help thread](https://support.google.com/calendar/thread/169825873/show-schedule-view-every-day-even-if-no-event-or-task-is-scheduled?hl=en)).
+  A hint line says what a missing day means here: every car is free.
+- Day headers stay at the top while their day scrolls by, so you always know which day you're reading.
+- Shared calendars are for coordination: show who has what, and let people act from there. That
+  is why each day has "Book" and each row opens the booking (SaaSUI, above).
+
+Content was rephrased for compliance with licensing restrictions.
 
 ## What exists today
 

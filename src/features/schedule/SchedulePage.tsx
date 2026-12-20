@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 import { addDays, addMonths, startOfDay, startOfWeek } from "date-fns";
@@ -14,14 +13,14 @@ import { useNow } from "@/lib/useNow";
 import { useBookingsInRange } from "@/features/bookings/queries";
 import { useCars } from "@/features/cars/queries";
 import { useProfileMap, useProfiles } from "@/features/people/queries";
+import { AgendaList } from "./AgendaList";
 import { DayTimeline } from "./DayTimeline";
 import { MonthGrid, monthRange } from "./MonthGrid";
+import { useScheduleParams, type View } from "./useScheduleParams";
 import { WeekGrid } from "./WeekGrid";
 
-type View = "day" | "week" | "month";
-
 /** The range a view shows around `anchor`. Weeks start on Sunday, as in Israel. */
-function rangeOf(view: View, anchor: Date): [Date, Date] {
+function rangeOf(view: Exclude<View, "list">, anchor: Date): [Date, Date] {
   if (view === "day") return [anchor, addDays(anchor, 1)];
   if (view === "week") {
     const from = startOfWeek(anchor, { weekStartsOn: 0 });
@@ -30,30 +29,17 @@ function rangeOf(view: View, anchor: Date): [Date, Date] {
   return monthRange(anchor);
 }
 
+const VIEWS = [
+  ["day", "schedule.day"],
+  ["week", "schedule.week"],
+  ["month", "schedule.month"],
+  ["list", "schedule.list"],
+] as const;
+
 export function SchedulePage() {
   const { t } = useTranslation();
-  const { locale, dayLabels } = useLang();
-  const now = useNow();
-  const people = useProfileMap();
   const { data: profiles = [] } = useProfiles();
-  const { data: cars = [] } = useCars();
-  const [view, setView] = useState<View>("day");
-  const [anchor, setAnchor] = useState(() => startOfDay(new Date()));
-  const [person, setPerson] = useState<string | null>(null);
-
-  const [from, to] = rangeOf(view, anchor);
-  const { data: all = [] } = useBookingsInRange(from, to);
-  const bookings = person ? all.filter((b) => b.user_id === person) : all;
-
-  const step = (dir: 1 | -1) =>
-    setAnchor((d) => (view === "month" ? addMonths(d, dir) : addDays(d, dir * (view === "day" ? 1 : 7))));
-  const label =
-    view === "day"
-      ? formatDay(anchor, locale, dayLabels, now)
-      : view === "week"
-        ? `${formatShortDate(from, locale)} – ${formatShortDate(addDays(to, -1), locale)}`
-        : new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(anchor);
-  const showsToday = view === "month" ? anchor.getMonth() === now.getMonth() && anchor.getFullYear() === now.getFullYear() : now >= from && now < to;
+  const { view, anchor, person, update } = useScheduleParams();
 
   return (
     <Page width="wide">
@@ -66,62 +52,90 @@ export function SchedulePage() {
           selectedKeys={[view]}
           onSelectionChange={(keys) => {
             const next = [...keys][0];
-            if (next) setView(next as View);
+            if (next) update({ view: next as View });
           }}
           className="w-full md:w-auto md:self-start"
         >
-          <SegmentedControlItem id="day" className="tap flex-1 md:flex-none">
-            {t("schedule.day")}
-          </SegmentedControlItem>
-          <SegmentedControlItem id="week" className="tap flex-1 md:flex-none">
-            {t("schedule.week")}
-          </SegmentedControlItem>
-          <SegmentedControlItem id="month" className="tap flex-1 md:flex-none">
-            {t("schedule.month")}
-          </SegmentedControlItem>
+          {VIEWS.map(([v, label]) => (
+            <SegmentedControlItem key={v} id={v} className="tap flex-1 md:flex-none">
+              {t(label)}
+            </SegmentedControlItem>
+          ))}
         </SegmentedControl>
-        <div className="flex items-center gap-2">
-          <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftSLine} aria-label={t("schedule.prev")} onClick={() => step(-1)} />
-          <span className="min-w-0 flex-1 truncate text-center text-headline-medium text-text-primary">{label}</span>
-          <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowRightSLine} aria-label={t("schedule.next")} onClick={() => step(1)} />
-          {!showsToday ? (
-            <Button className="tap" variant="secondary" size="small" onClick={() => setAnchor(startOfDay(new Date()))}>
-              {t("common.today")}
-            </Button>
-          ) : null}
-        </div>
+
+        {view === "list" ? null : <DateNav view={view} anchor={anchor} onChange={(a) => update({ anchor: a })} />}
 
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label={t("schedule.everyone")}>
-          <ChoiceChip active={person === null} onClick={() => setPerson(null)}>
+          <ChoiceChip active={person === null} onClick={() => update({ person: null })}>
             {t("schedule.everyone")}
           </ChoiceChip>
           {profiles.map((p) => (
-            <ChoiceChip key={p.id} active={person === p.id} onClick={() => setPerson(person === p.id ? null : p.id)}>
+            <ChoiceChip key={p.id} active={person === p.id} onClick={() => update({ person: person === p.id ? null : p.id })}>
               <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="xs" />
               {p.name}
             </ChoiceChip>
           ))}
         </div>
 
-        {view === "day" ? (
-          <DayTimeline day={anchor} cars={cars} bookings={bookings} people={people} now={now} />
-        ) : view === "week" ? (
-          <WeekGrid weekStart={from} cars={cars} bookings={bookings} people={people} now={now} />
+        {view === "list" ? (
+          <AgendaList person={person} />
         ) : (
-          <MonthGrid
-            month={anchor}
-            cars={cars}
-            bookings={bookings}
-            people={people}
-            now={now}
-            onPickDay={(day) => {
-              setAnchor(startOfDay(day));
-              setView("day");
-            }}
-          />
+          <Calendar view={view} anchor={anchor} person={person} onPickDay={(day) => update({ view: "day", anchor: day })} />
         )}
-        {bookings.length === 0 ? <p className="text-center text-body-regular text-text-tertiary">{t("schedule.nothing")}</p> : null}
       </div>
     </Page>
+  );
+}
+
+function DateNav({ view, anchor, onChange }: { view: Exclude<View, "list">; anchor: Date; onChange: (anchor: Date) => void }) {
+  const { t } = useTranslation();
+  const { locale, dayLabels } = useLang();
+  const now = useNow();
+  const [from, to] = rangeOf(view, anchor);
+  const step = (dir: 1 | -1) => onChange(view === "month" ? addMonths(anchor, dir) : addDays(anchor, dir * (view === "day" ? 1 : 7)));
+  const label =
+    view === "day"
+      ? formatDay(anchor, locale, dayLabels, now)
+      : view === "week"
+        ? `${formatShortDate(from, locale)} – ${formatShortDate(addDays(to, -1), locale)}`
+        : new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(anchor);
+  const showsToday =
+    view === "month" ? anchor.getMonth() === now.getMonth() && anchor.getFullYear() === now.getFullYear() : now >= from && now < to;
+
+  return (
+    <div className="flex items-center gap-2">
+      <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowLeftSLine} aria-label={t("schedule.prev")} onClick={() => step(-1)} />
+      <span className="min-w-0 flex-1 truncate text-center text-headline-medium text-text-primary">{label}</span>
+      <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiArrowRightSLine} aria-label={t("schedule.next")} onClick={() => step(1)} />
+      {!showsToday ? (
+        <Button className="tap" variant="secondary" size="small" onClick={() => onChange(startOfDay(new Date()))}>
+          {t("common.today")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+/** Day, Week and Month: one window of time at a time. */
+function Calendar({ view, anchor, person, onPickDay }: { view: Exclude<View, "list">; anchor: Date; person: string | null; onPickDay: (day: Date) => void }) {
+  const { t } = useTranslation();
+  const now = useNow();
+  const people = useProfileMap();
+  const { data: cars = [] } = useCars();
+  const [from, to] = rangeOf(view, anchor);
+  const { data: all = [] } = useBookingsInRange(from, to);
+  const bookings = person ? all.filter((b) => b.user_id === person) : all;
+
+  return (
+    <>
+      {view === "day" ? (
+        <DayTimeline day={anchor} cars={cars} bookings={bookings} people={people} now={now} />
+      ) : view === "week" ? (
+        <WeekGrid weekStart={from} cars={cars} bookings={bookings} people={people} now={now} />
+      ) : (
+        <MonthGrid month={anchor} cars={cars} bookings={bookings} people={people} now={now} onPickDay={(day) => onPickDay(startOfDay(day))} />
+      )}
+      {bookings.length === 0 ? <p className="text-center text-body-regular text-text-tertiary">{t("schedule.nothing")}</p> : null}
+    </>
   );
 }

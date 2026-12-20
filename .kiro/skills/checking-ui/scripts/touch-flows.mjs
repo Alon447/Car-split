@@ -146,6 +146,46 @@ await page.touchscreen.tap(L ? 150 : width - 60, box.y + box.height / 2);
 await page.waitForTimeout(600);
 console.log("tap empty slot opens booking:", (await page.getByRole("dialog").count()) ? "PASS" : "FAIL");
 await shot("slot-tap");
+await page.keyboard.press("Escape");
+
+// 6. Schedule → List: the group's upcoming bookings, from the Now page's "See all upcoming"
+await page.goto(base + "/");
+await page.getByRole("link", { name: L ? /כל ההזמנות הקרובות/ : /See all upcoming/ }).tap();
+await page.waitForURL(/view=list/);
+const main = page.locator("main");
+await main.getByRole("heading", { name: L ? /^מחר/ : /^Tomorrow/ }).waitFor({ timeout: 8000 }).catch(() => {});
+await measure("list");
+await shot("list");
+const kiaTomorrow = await main.getByRole("button", { name: /Kia Picanto/ }).count();
+const repeating = await main.getByRole("heading", { name: L ? /^חוזרות$/ : /^Repeating$/ }).count();
+const seriesDays = Number(execSync(`docker exec ${db} psql -U postgres -tAc "select count(*) from bookings where series_id is not null"`).toString().trim());
+const listedSeriesDays = await main.getByRole("button", { name: /Toyota Corolla/ }).count();
+console.log(
+  "list shows upcoming bookings, repeating ones once:",
+  kiaTomorrow >= 1 && repeating === 1 && listedSeriesDays <= 7 && seriesDays > listedSeriesDays
+    ? `PASS (${listedSeriesDays} of ${seriesDays} series days listed)`
+    : `FAIL (kia ${kiaTomorrow}, repeating ${repeating}, series days ${listedSeriesDays}/${seriesDays})`,
+);
+// The person filter is kept in the URL, so a reload keeps the view and the filter.
+await page.getByRole("button", { name: "Dana" }).first().tap();
+await page.waitForURL(/person=/);
+await page.reload();
+await page.getByText(L ? /אין הזמנות ב-30 הימים הקרובים/ : /Nothing booked in the next 30 days/).waitFor({ timeout: 8000 }).catch(() => {});
+const kept = (await page.getByText(L ? /אין הזמנות ב-30 הימים הקרובים/ : /Nothing booked in the next 30 days/).count()) === 1;
+console.log("list filter survives a reload:", kept && page.url().includes("view=list") ? "PASS" : `FAIL (${page.url()})`);
+await page.getByRole("button", { name: L ? /^כולם$/ : /^Everyone$/ }).tap();
+// "Show more" reaches further ahead; "Book" on a day opens the sheet on that day.
+const moreBefore = await main.getByRole("button", { name: L ? /להציג עוד/ : /Show more/ }).textContent();
+await main.getByRole("button", { name: L ? /להציג עוד/ : /Show more/ }).tap();
+await page.waitForTimeout(800);
+const moreAfter = await main.getByRole("button", { name: L ? /להציג עוד/ : /Show more/ }).textContent();
+console.log("show more extends the list:", moreBefore !== moreAfter ? "PASS" : "FAIL");
+await main.getByRole("heading", { name: L ? /^מחר/ : /^Tomorrow/ }).locator("..").getByRole("button", { name: L ? /^להזמין$/ : /^Book$/ }).tap();
+const tomorrowChip = page.getByRole("dialog").getByRole("button", { name: L ? /^מחר$/ : /^Tomorrow$/ });
+await tomorrowChip.waitFor({ timeout: 8000 }).catch(() => {});
+console.log("book from a day in the list:", (await tomorrowChip.getAttribute("aria-pressed")) === "true" ? "PASS" : "FAIL");
+await offscreen("book from list");
+await page.keyboard.press("Escape");
 
 // Sign out returns to the login page; signing back in keeps the bookings.
 await page.goto(base + "/settings");

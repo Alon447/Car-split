@@ -28,6 +28,31 @@ export function useBookingsInRange(from: Date, to: Date) {
   });
 }
 
+/**
+ * The group's bookings from today until `until` (Schedule → List). Days of a repeating
+ * booking only come back for the coming week: the series is listed once on its own,
+ * so six months of a daily commute don't fill the list.
+ */
+export function useUpcomingBookings(today: Date, until: Date) {
+  const groupId = useGroupId();
+  const weekAhead = new Date(today.getTime() + 8 * 24 * 60 * 60_000);
+  return useQuery({
+    queryKey: [...queryKeys.bookings, groupId, "upcoming", today.toISOString(), until.toISOString()],
+    queryFn: async () =>
+      unwrap(
+        await supabase
+          .from("bookings")
+          .select("*")
+          .eq("group_id", groupId)
+          .gt("end_at", today.toISOString())
+          .lt("start_at", until.toISOString())
+          .or(`series_id.is.null,start_at.lt.${weekAhead.toISOString()}`)
+          .order("start_at"),
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useBooking(id: string | undefined) {
   return useQuery({
     queryKey: [...queryKeys.bookings, "one", id],

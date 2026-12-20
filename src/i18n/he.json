@@ -49,6 +49,7 @@
     "returnConfirmText": "הרכב יתפנה לכולם מיד.",
     "book": "להזמין",
     "thisWeek": "השבוע",
+    "seeAll": "כל ההזמנות הקרובות",
     "cars": "רכבים",
     "noNext": "אין לך הזמנות השבוע.",
     "addCar": "הוספת רכב",
@@ -132,6 +133,10 @@
     "everyone": "כולם",
     "nothing": "אין הזמנות",
     "month": "חודש",
+    "list": "רשימה",
+    "listHint": "ימים שלא מופיעים כאן פנויים: אין בהם הזמנות, כל הרכבים זמינים.",
+    "nothingAhead": "אין הזמנות ב-{{count}} הימים הקרובים.",
+    "showMore": "להציג עוד, עד {{date}}",
     "bookingsCount_one": "הזמנה אחת",
     "bookingsCount_other": "{{count}} הזמנות"
   },
