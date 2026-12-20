@@ -8,6 +8,9 @@ import { RouterProvider } from "react-router";
 import { THEME_CHANGE_EVENT } from "./components/application/theme/theme-toggle";
 import { Providers } from "./app/Providers";
 import { router } from "./app/router";
+import { reloadOnStaleChunk } from "./lib/staleChunks";
+
+reloadOnStaleChunk();
 
 // Match the phone's status bar to the page color when the theme changes.
 window.addEventListener(THEME_CHANGE_EVENT, (e) => {

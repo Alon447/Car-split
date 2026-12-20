@@ -6,7 +6,7 @@ inclusion: always
 - Vite + React 19 + TypeScript 6 (strict), React Router (data router, `lazy` routes), TanStack Query, i18next.
 - UI: BoardUI (source in `src/components/{base,foundations,application}`, installed with `npx boardui@latest add <name> --yes`; never hand-edit those files) on React Aria + Tailwind CSS v4. Icons: `@remixicon/react`.
 - Backend: Supabase (Postgres, Realtime, Edge Functions on Deno, pg_cron, pg_net). Client in `src/lib/supabase.ts`, typed by `src/lib/database.types.ts` (generated).
-- Hosting: Vercel (static SPA, `vercel.json` rewrites). PWA via `vite-plugin-pwa`; `public/push-sw.js` handles Web Push.
+- Hosting: Vercel (static SPA, `vercel.json` rewrites everything **except `/assets/`** to `index.html`; never make it a plain `/(.*)` catch-all, and keep `src/lib/staleChunks.ts`: see `docs/DEPLOY.md` → "Stale page files"). PWA via `vite-plugin-pwa`; `public/push-sw.js` handles Web Push.
 - Node 22.12+. Windows + PowerShell on the dev machine: use `;` not `&&` in shell commands, and avoid `Get-Content`/`Set-Content` round-trips on UTF-8 files (they corrupt Hebrew and symbols). Edit files with the editor tools.
 
 ## Commands

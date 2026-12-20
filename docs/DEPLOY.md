@@ -55,3 +55,34 @@ Supabase → **Authentication → URL Configuration** (Site URL / Redirect URLs,
 
 Installed phone apps cache themselves: they switch to the new version the next time the app is
 fully closed and reopened.
+
+## Stale page files after a deploy ("'text/html' is not a valid JavaScript MIME type")
+
+**What happened (Dec 2026).** On a phone, opening a page after a release showed React Router's
+"Unexpected Application Error! 'text/html' is not a valid JavaScript MIME type."
+
+**Why.** Every page except Now is a lazy route, built into its own file with a hash in the name
+(`assets/SchedulePage-AbC123.js`). Each deploy changes the hashes and the old files are gone. A copy
+of the app that was already open, or cached by the PWA service worker, still asks for the old file.
+`vercel.json` used to send *every* missing path to `index.html`, so Vercel answered the missing
+`.js` with the HTML page (status 200, `text/html`), and the browser refused to run it as a script.
+
+**The fix (keep both parts):**
+
+1. `vercel.json` rewrites every path to `index.html` **except `/assets/`**
+   (`"/((?!assets/).*)"`). A missing page file is now an honest 404, never HTML. Files under
+   `/assets/` have hashed names, so they're also cached for a year (`immutable`).
+2. `src/lib/staleChunks.ts` (called from `main.tsx`) listens for Vite's `vite:preloadError`, which
+   fires when a lazy import fails, and reloads the page once so it picks up the new version.
+   A 10-second guard in `sessionStorage` prevents a reload loop when the cause is something else
+   (offline, a real bug).
+
+**Don't:** change the rewrite back to `"/(.*)"`, add another catch-all rewrite, or remove the
+`vite:preloadError` listener. Any new folder of built files must be excluded from the rewrite too.
+
+**Check after a release:** open `https://<site>/assets/does-not-exist.js`; it must be a 404, not the
+app's HTML.
+
+Sources: [Vite: load error handling](https://vite.dev/guide/build#load-error-handling),
+[Vercel rewrites](https://vercel.com/docs/project-configuration/vercel-json#rewrites),
+[version skew explained (OpenReplay)](https://blog.openreplay.com/fix-failed-fetch-dynamic-import/).
