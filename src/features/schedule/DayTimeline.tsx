@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from "react";
+import { useTranslation } from "react-i18next";
 import { addDays, startOfDay } from "date-fns";
 import { CarAvatar } from "@/components/app/CarAvatar";
 import { UserAvatar } from "@/components/app/UserAvatar";
@@ -33,6 +34,7 @@ interface DayTimelineProps {
  * Tap a booking to open it, or an empty spot to book from there.
  */
 export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, now }: DayTimelineProps) {
+  const { t } = useTranslation();
   const { locale } = useLang();
   const direction = useDirection();
   const { open } = useSheet();
@@ -123,6 +125,11 @@ export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, no
                       e.stopPropagation();
                       open({ kind: "booking", id: b.id });
                     }}
+                    aria-label={t("schedule.blockLabel", {
+                      name: person?.name ?? "",
+                      car: car?.name ?? "",
+                      time: `${formatTime(startOf(b), locale)}–${formatTime(endOf(b), locale)}`,
+                    })}
                     title={`${title ?? ""} ${formatTimeRange(startOf(b), endOf(b), locale)}`}
                     className={cx(
                       "absolute inset-y-1.5 flex items-center gap-1.5 overflow-hidden rounded-lg border-s-4 px-1.5 text-start outline-none",

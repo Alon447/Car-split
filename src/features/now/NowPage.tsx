@@ -96,7 +96,7 @@ export function NowPage() {
             bare
             action={
               <Link
-                to="/schedule?view=list"
+                to="/schedule"
                 className="tap inline-flex items-center gap-1 rounded-lg px-1 text-body-medium text-text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
               >
                 {t("now.seeAll")}

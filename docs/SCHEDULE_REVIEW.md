@@ -2,7 +2,9 @@
 
 **Goal of the page:** see who has which car ahead of time, and find a free time to book.
 This reviews the page as it is on `feature/group-upcoming` (Day, Week, Month, List; By car / By
-person; person chips) and proposes changes. Status: **proposal**, decisions at the end.
+person; person chips) and proposes changes. Status: **built**, with the proposed answers: opens on List, "By person" in
+the people row, date stays below the switcher on phones, swipe in Week and Month, List by person
+later. Measured after: content starts at 35% of a 360 × 740 screen in Day/Week/Month (was 42%).
 
 ## Sources
 

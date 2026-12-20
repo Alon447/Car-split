@@ -13,7 +13,8 @@ const VIEWS: readonly View[] = ["day", "week", "month", "list"];
 export function useScheduleParams() {
   const [params, setParams] = useSearchParams();
   const rawView = params.get("view");
-  const view: View = VIEWS.includes(rawView as View) ? (rawView as View) : "day";
+  // List first: the page is for looking ahead (Now already shows today's timeline).
+  const view: View = VIEWS.includes(rawView as View) ? (rawView as View) : "list";
   const parsed = params.get("date") ? parseISO(params.get("date")!) : null;
   const anchor = parsed && isValid(parsed) ? startOfDay(parsed) : startOfDay(new Date());
   const person = params.get("person");
@@ -24,7 +25,7 @@ export function useScheduleParams() {
       (prev) => {
         const next = new URLSearchParams(prev);
         if (patch.view) {
-          if (patch.view === "day") next.delete("view");
+          if (patch.view === "list") next.delete("view");
           else next.set("view", patch.view);
         }
         if (patch.anchor) {

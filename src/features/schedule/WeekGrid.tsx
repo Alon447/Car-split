@@ -5,7 +5,7 @@ import { carInitials } from "@/components/app/CarAvatar";
 import { useLang } from "@/i18n/useLang";
 import { colorClasses } from "@/lib/colors";
 import type { Booking, Car, Profile } from "@/lib/supabase";
-import { HOUR, formatTime } from "@/lib/time";
+import { HOUR, formatShortDate, formatTime } from "@/lib/time";
 import { cx } from "@/utils/cx";
 import { endOf, overlaps, startOf } from "@/features/bookings/availability";
 import { useSheet } from "@/features/bookings/sheets";
@@ -22,7 +22,12 @@ interface WeekGridProps {
   now: Date;
 }
 
-/** 7 days (rows) × cars or people (columns). Each cell lists that day's bookings. */
+/**
+ * 7 days (rows) × cars or people (columns). Each cell lists that day's bookings.
+ * Phones first: every block says who (avatar) or which car (initials) and when, with the
+ * time wrapping after the dash; wider screens show full names. The column names stay at
+ * the top while the week scrolls.
+ */
 export function WeekGrid({ weekStart, lanes, by = "car", cars, bookings, people, now }: WeekGridProps) {
   const { t } = useTranslation();
   const { locale } = useLang();
@@ -38,8 +43,9 @@ export function WeekGrid({ weekStart, lanes, by = "car", cars, bookings, people,
   };
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-border-button-default bg-background-primary-default shadow-card">
-      <div className="grid border-b border-separator-border" style={cols}>
+    // overflow-clip (not hidden) rounds the corners without breaking the sticky header.
+    <div className="overflow-clip rounded-3xl border border-border-button-default bg-background-primary-default shadow-card">
+      <div className="sticky top-0 z-10 grid border-b border-separator-border bg-background-primary-default" style={cols}>
         <span />
         {lanes.map((lane) => (
           <span
@@ -69,6 +75,8 @@ export function WeekGrid({ weekStart, lanes, by = "car", cars, bookings, people,
               return (
                 <div
                   key={lane.id}
+                  role="group"
+                  aria-label={t("schedule.cellLabel", { day: formatShortDate(day, locale), lane: lane.name })}
                   className={cx("flex min-h-16 min-w-0 flex-col gap-1 border-s border-separator-border p-1", bookable ? "cursor-pointer" : "cursor-default")}
                   onClick={() => bookable && bookDay(lane, day)}
                 >
@@ -77,6 +85,7 @@ export function WeekGrid({ weekStart, lanes, by = "car", cars, bookings, people,
                     const car = carById.get(b.car_id);
                     const s = startOf(b) < day ? day : startOf(b);
                     const e = endOf(b) > dayEnd ? dayEnd : endOf(b);
+                    const end = e.getTime() === dayEnd.getTime() ? "24:00" : formatTime(e, locale);
                     return (
                       <button
                         key={b.id}
@@ -85,29 +94,32 @@ export function WeekGrid({ weekStart, lanes, by = "car", cars, bookings, people,
                           ev.stopPropagation();
                           open({ kind: "booking", id: b.id });
                         }}
-                        aria-label={`${by === "car" ? (person?.name ?? "") : (car?.name ?? "")} ${formatTime(s, locale)}`}
+                        aria-label={t("schedule.blockLabel", {
+                          name: person?.name ?? "",
+                          car: car?.name ?? "",
+                          time: `${formatTime(s, locale)}–${end}`,
+                        })}
                         className={cx(
-                          "flex min-w-0 items-center gap-1 rounded-md border-s-2 px-1 py-0.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-                          by === "person" && "flex-col items-start gap-0",
+                          "flex min-w-0 flex-col items-start rounded-md border-s-2 px-1 py-0.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
                           colorClasses(person?.color).soft,
                         )}
                       >
                         {by === "car" ? (
-                          person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" className="max-sm:hidden" /> : null
+                          <span className="flex min-w-0 max-w-full items-center gap-1">
+                            {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null}
+                            <span className="truncate text-caption-2-semibold text-text-primary max-sm:hidden">{person?.name}</span>
+                          </span>
                         ) : (
-                          // By person, which car: its initials on phones ("M3"), the name when there's room.
+                          // Which car: its initials on phones ("M3"), the name when there's room.
                           <span className="max-w-full truncate text-caption-2-semibold text-text-primary">
                             <bdi className="sm:hidden">{carInitials(car?.name ?? "")}</bdi>
                             <span className="max-sm:hidden">{car?.name}</span>
                           </span>
                         )}
-                        {/* By person the columns are narrow: the time may wrap after the dash ("06:00–" / "07:15"). */}
-                        <bdi
-                          dir="ltr"
-                          className={cx("max-w-full text-caption-2-medium text-text-primary tabular-nums", by === "car" ? "truncate" : "break-words")}
-                        >
+                        {/* Narrow columns: the time may wrap after the dash ("06:00–" / "07:15"). */}
+                        <bdi dir="ltr" className="max-w-full break-words text-caption-2-medium text-text-primary tabular-nums">
                           <span className="inline-block">{formatTime(s, locale)}–</span>
-                          <span className="inline-block">{e.getTime() === dayEnd.getTime() ? "24:00" : formatTime(e, locale)}</span>
+                          <span className="inline-block">{end}</span>
                         </bdi>
                       </button>
                     );

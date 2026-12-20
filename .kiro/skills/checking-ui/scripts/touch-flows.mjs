@@ -137,7 +137,7 @@ await page.waitForTimeout(800);
 console.log("extend:", (await page.getByText(L ? /הוארך/ : /Extended until/).count()) ? "PASS" : "FAIL");
 
 // 5. Schedule: tap an empty slot opens a prefilled booking
-await page.goto(base + "/schedule");
+await page.goto(base + "/schedule?view=day");
 await measure("schedule");
 const row = page.locator("div.relative.h-14").nth(2);
 const box = await row.boundingBox();
@@ -151,7 +151,7 @@ await page.keyboard.press("Escape");
 // 6. Schedule → List: the group's upcoming bookings, from the Now page's "See all upcoming"
 await page.goto(base + "/");
 await page.getByRole("link", { name: L ? /כל ההזמנות הקרובות/ : /See all upcoming/ }).tap();
-await page.waitForURL(/view=list/);
+await page.waitForURL(/\/schedule/);
 const main = page.locator("main");
 await main.getByRole("heading", { name: L ? /^מחר/ : /^Tomorrow/ }).waitFor({ timeout: 8000 }).catch(() => {});
 await measure("list");
@@ -172,7 +172,7 @@ await page.waitForURL(/person=/);
 await page.reload();
 await page.getByText(L ? /אין הזמנות ב-30 הימים הקרובים/ : /Nothing booked in the next 30 days/).waitFor({ timeout: 8000 }).catch(() => {});
 const kept = (await page.getByText(L ? /אין הזמנות ב-30 הימים הקרובים/ : /Nothing booked in the next 30 days/).count()) === 1;
-console.log("list filter survives a reload:", kept && page.url().includes("view=list") ? "PASS" : `FAIL (${page.url()})`);
+console.log("list filter survives a reload:", kept && page.url().includes("person=") ? "PASS" : `FAIL (${page.url()})`);
 await page.getByRole("button", { name: L ? /^כולם$/ : /^Everyone$/ }).tap();
 // "Show more" reaches further ahead; "Book" on a day opens the sheet on that day.
 const moreBefore = await main.getByRole("button", { name: L ? /להציג עוד/ : /Show more/ }).textContent();
@@ -190,14 +190,38 @@ await page.keyboard.press("Escape");
 // 7. Schedule by person: who takes which car, and when. Rows (Day) / columns (Week) are people.
 const tomorrowIso = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 await page.goto(`${base}/schedule?view=week`);
-await page.getByRole("radio", { name: L ? /^לפי אדם$/ : /^By person$/ }).tap();
+await page.waitForTimeout(800);
+// Phones first: content starts high on the screen (it was 312 px with four control rows).
+const contentTop = await main.locator("[role=group][aria-label]").filter({ has: page.locator("button") }).first().evaluate((el) => {
+  let n = el;
+  while (n && !(n.className?.includes?.("rounded-3xl"))) n = n.parentElement;
+  return Math.round((n ?? el).getBoundingClientRect().top + window.scrollY);
+}).catch(() => 9999);
+console.log("week content starts high on the screen:", contentTop < 290 ? `PASS (${contentTop}px)` : `FAIL (${contentTop}px)`);
+// Swipe (forward in time: left in English, right in Hebrew) moves to the next week.
+const weekLabel = () => main.locator("[aria-live=polite]").textContent();
+const weekBefore = await weekLabel();
+await page.evaluate((rtl) => {
+  const el = document.querySelector("main .rounded-3xl");
+  const fire = (type, x) => {
+    const touch = new Touch({ identifier: 1, target: el, clientX: x, clientY: 400 });
+    el.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === "touchend" ? [] : [touch], changedTouches: [touch] }));
+  };
+  fire("touchstart", rtl ? 60 : 300);
+  fire("touchend", rtl ? 300 : 60);
+}, L);
+await page.waitForTimeout(600);
+const weekAfter = await weekLabel();
+console.log("swipe moves to the next week:", weekBefore !== weekAfter ? `PASS (${weekAfter})` : "FAIL");
+await page.getByRole("button", { name: L ? /^היום$/ : /^Today$/ }).tap();
+await page.getByRole("button", { name: L ? /^לפי אדם$/ : /^By person$/ }).tap();
 await page.waitForURL(/by=person/);
 await page.waitForTimeout(800);
 await measure("week by person");
 await shot("week-by-person");
-const kiaBlocks = await main.getByRole("button", { name: /^Kia Picanto/ }).count();
+const kiaBlocks = await main.getByRole("button", { name: /Kia Picanto/ }).count();
 console.log("week by person names the car:", kiaBlocks >= 1 ? `PASS (${kiaBlocks})` : "FAIL");
-await page.goto(`${base}/schedule?by=person&date=${tomorrowIso}`);
+await page.goto(`${base}/schedule?view=day&by=person&date=${tomorrowIso}`);
 await page.waitForTimeout(800);
 const rowsByPerson = page.locator("div.relative.h-14");
 const tapRow = async (i) => {

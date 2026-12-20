@@ -9,6 +9,8 @@ export type By = "car" | "person";
 export interface Lane {
   id: string;
   label: ReactNode;
+  /** Plain text for screen readers ("Mazda 3", "Dana"). */
+  name: string;
   /** Does this booking belong in this lane? */
   has: (b: Booking) => boolean;
   /** Tapping an empty spot books here (prefilled with this car, if it's a car lane). */
@@ -19,6 +21,7 @@ export interface Lane {
 export function carLanes(cars: Car[]): Lane[] {
   return cars.map((car) => ({
     id: car.id,
+    name: car.name,
     label: <span className="line-clamp-2 text-caption-1-medium text-text-primary">{car.name}</span>,
     has: (b) => b.car_id === car.id,
     canBook: true,
@@ -35,6 +38,7 @@ export function usePersonLanes(people: Profile[], meId: string): Lane[] {
   const ordered = [...people].sort((a, b) => Number(b.id === meId) - Number(a.id === meId));
   return ordered.map((p) => ({
     id: p.id,
+    name: p.id === meId ? t("common.you") : p.name,
     label: (
       <span className="flex min-w-0 items-center gap-1.5">
         <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="xs" />
