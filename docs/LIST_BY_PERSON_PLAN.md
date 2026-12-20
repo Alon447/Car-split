@@ -52,8 +52,9 @@ today's list (all bookings by day). "By person" groups by person:
 ```
  (A) You          (D) Dana              (Y) Yossi
  ───────────      ───────────────       ───────────
- Repeating        Repeating             (nothing booked)
- [M3] Sun–Thu     [KP] Fri 08–14        [+ Book]? no: only "You" books
+ [+ Book]
+ Repeating        Repeating             Nothing booked
+ [M3] Sun–Thu     [KP] Fri 08–14
  07:30–17:00
  Tomorrow         Today
  [KP] 09–13       [M3] until 17:00
