@@ -57,6 +57,7 @@ const MESSAGES: Record<string, string> = {
   "42501": "errors.adminOnly", // row-level security refused the write
   otp_expired: "login.codeWrong", // Supabase Auth: wrong or expired email code
   over_email_send_rate_limit: "login.tooMany",
+  unreadable_image: "photo.unreadable", // src/lib/avatars.ts
 };
 
 /** Show a friendly toast for a failed write. */

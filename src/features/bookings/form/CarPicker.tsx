@@ -61,7 +61,7 @@ export function CarPicker({ options, value, onChange }: { options: CarOption[]; 
             isDisabled={o.disabled}
             title={
               <span className="flex items-center gap-2">
-                <CarAvatar name={o.car.name} size="sm" />
+                <CarAvatar name={o.car.name} photo={o.car.avatar_path} size="sm" />
                 {o.car.name}
               </span>
             }

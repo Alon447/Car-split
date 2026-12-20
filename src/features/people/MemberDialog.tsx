@@ -5,10 +5,11 @@ import { Input } from "@/components/base/input/input";
 import { Modal, ModalBody, ModalFooter, ModalHeader } from "@/components/base/modal/modal";
 import { Switch } from "@/components/base/switch/switch";
 import { ColorSwatches } from "@/components/app/ColorSwatches";
+import { PhotoButtons, usePhotoDraft } from "@/components/app/PhotoPicker";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useGroup, useMe } from "@/features/groups/CurrentGroup";
 import type { Profile } from "@/lib/supabase";
-import { useSaveName, useUpdateMember } from "./queries";
+import { useSaveMyPhoto, useSaveName, useUpdateMember } from "./queries";
 
 interface MemberDialogProps {
   isOpen: boolean;
@@ -36,19 +37,22 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
   const { group } = useGroup();
   const saveName = useSaveName();
   const update = useUpdateMember();
+  const savePhoto = useSaveMyPhoto();
   const isMe = member.id === me.id;
   const canSetRole = me.role === "admin" && !isMe;
   const [name, setName] = useState(member.name);
   const [color, setColor] = useState(member.color);
   const [admin, setAdmin] = useState(member.role === "admin");
   const [touched, setTouched] = useState(false);
-  const pending = saveName.isPending || update.isPending;
+  const [photo, setPhoto] = usePhotoDraft();
+  const pending = saveName.isPending || update.isPending || savePhoto.isPending;
 
   const submit = async () => {
     setTouched(true);
     if (isMe && name.trim() === "") return;
     try {
       if (isMe && name.trim() !== member.name) await saveName.mutateAsync({ id: member.id, name });
+      if (isMe && photo) await savePhoto.mutateAsync({ id: member.id, file: photo.file, oldPath: member.avatarPath });
       const role = canSetRole ? (admin ? "admin" : "member") : member.role;
       if (color !== member.color || role !== member.role) {
         await update.mutateAsync({ groupId: group.id, profileId: member.id, color, role });
@@ -69,8 +73,17 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
     >
       <ModalHeader title={isMe ? t("settings.editMe") : member.name} closeLabel={t("common.close")} />
       <ModalBody className="flex flex-col gap-4">
-        <div className="flex justify-center">
-          <UserAvatar name={(isMe ? name : member.name) || "?"} color={color} size="xl" />
+        <div className="flex flex-col items-center gap-3">
+          <UserAvatar
+            name={(isMe ? name : member.name) || "?"}
+            color={color}
+            photo={photo ? null : member.avatarPath}
+            src={photo?.url}
+            size="xl"
+          />
+          {isMe ? (
+            <PhotoButtons hasPhoto={photo ? !!photo.file : !!member.avatarPath} onChange={setPhoto} isDisabled={pending} />
+          ) : null}
         </div>
         {isMe ? (
           <Input

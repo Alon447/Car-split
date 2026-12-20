@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useGroupId } from "@/features/groups/CurrentGroup";
+import { removeAvatar, uploadAvatar } from "@/lib/avatars";
 import { queryClient, queryKeys, showError, unwrap } from "@/lib/query";
 import { supabase, type Profile, type Role } from "@/lib/supabase";
 
@@ -10,11 +11,15 @@ export function useProfiles() {
     queryKey: [...queryKeys.profiles, groupId],
     queryFn: async (): Promise<Profile[]> => {
       const rows = unwrap(
-        await supabase.from("group_members").select("role, color, joined_at, profiles(id, name)").eq("group_id", groupId),
+        await supabase.from("group_members").select("role, color, joined_at, profiles(id, name, avatar_path)").eq("group_id", groupId),
       );
       return rows
         .sort((a, b) => a.joined_at.localeCompare(b.joined_at) || (a.profiles?.name ?? "").localeCompare(b.profiles?.name ?? ""))
-        .flatMap((r) => (r.profiles ? [{ id: r.profiles.id, name: r.profiles.name, role: r.role as Role, color: r.color }] : []));
+        .flatMap((r) =>
+          r.profiles
+            ? [{ id: r.profiles.id, name: r.profiles.name, role: r.role as Role, color: r.color, avatarPath: r.profiles.avatar_path }]
+            : [],
+        );
     },
   });
 }
@@ -30,6 +35,27 @@ export function useSaveName() {
   return useMutation({
     mutationFn: async ({ id, name }: { id: string; name: string }) =>
       unwrap(await supabase.from("profiles").update({ name: name.trim() }).eq("id", id)),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.me }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.profiles }),
+      ]),
+    onError: showError,
+  });
+}
+
+/** Your photo, the same in every group. `file: null` removes it. */
+export function useSaveMyPhoto() {
+  return useMutation({
+    mutationFn: async ({ id, file, oldPath }: { id: string; file: File | null; oldPath: string | null }) => {
+      const path = file ? await uploadAvatar(`users/${id}`, file) : null;
+      const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", id);
+      if (error) {
+        await removeAvatar(path);
+        throw error;
+      }
+      await removeAvatar(oldPath);
+    },
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.me }),

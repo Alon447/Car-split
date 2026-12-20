@@ -206,6 +206,12 @@
     "tooMany": "Too many codes were sent. Wait a few minutes and try again.",
     "failed": "Sign-in didn't work. Try again."
   },
+  "photo": {
+    "add": "Add photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "unreadable": "That file can't be opened as a photo. Pick a JPEG or PNG."
+  },
   "errors": {
     "adminOnly": "Only an admin of the group can do that.",
     "inviteExpired": "This invite link has expired or was replaced. Ask for a new one.",

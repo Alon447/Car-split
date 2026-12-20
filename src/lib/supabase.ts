@@ -21,6 +21,8 @@ export interface Profile {
   name: string;
   role: Role;
   color: number;
+  /** Photo path in the avatars bucket, or null for initials. */
+  avatarPath: string | null;
 }
 /** A group you belong to, with your role and color in it. */
 export interface Group {

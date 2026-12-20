@@ -26,7 +26,7 @@ export function PageHeader({ title, subtitle, actions, leading }: PageHeaderProp
         <h1 className="min-w-0 flex-1 truncate text-title-2-semibold text-text-primary">{title}</h1>
         {actions}
         <Link to="/settings" aria-label={me.name} className="tap grid place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring md:hidden">
-          <UserAvatar name={me.name} color={me.color} size="md" />
+          <UserAvatar name={me.name} color={me.color} photo={me.avatarPath} size="md" />
         </Link>
       </div>
       {subtitle ? <div className="flex min-w-0 flex-wrap items-center gap-x-2 text-body-regular text-text-secondary">{subtitle}</div> : null}

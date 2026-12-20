@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "check:i18n": "node scripts/check-i18n.mjs",
     "check": "tsc -b && eslint . && node scripts/check-i18n.mjs && vite build",
-    "db:start": "supabase start -x studio,imgproxy,storage-api,logflare,vector,supavisor,postgres-meta && npm run db:local",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor,postgres-meta && npm run db:local",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && npm run db:local",
     "db:local": "docker exec -i supabase_db_Car-split psql -U postgres -q < supabase/local.sql",

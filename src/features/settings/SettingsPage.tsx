@@ -26,7 +26,7 @@ export function SettingsPage() {
       <div className="flex flex-col gap-6">
         <Section title={t("settings.me")}>
           <div className="flex items-center gap-3">
-            <UserAvatar name={me.name} color={me.color} size="xl" />
+            <UserAvatar name={me.name} color={me.color} photo={me.avatarPath} size="xl" />
             <span className="min-w-0 flex-1 truncate text-title-3-semibold text-text-primary">{me.name}</span>
             <Button className="tap" variant="secondary" size="small" onClick={() => setEditingMe(true)}>
               {t("common.edit")}

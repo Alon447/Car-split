@@ -9,6 +9,7 @@ Groups of people (a family, roommates, a team) share a few cars. It answers "whi
 - A car's status is **derived** from bookings and the clock, never stored: in use (a booking covers now), booked soon (next booking within 2 h), available.
 - **One booking flow.** A single sheet whose first row, "When?", starts with "Now" (selected by default; pick a duration) followed by days (pick a start time; optional weekly repeat). Don't add a second "take now" path. Layout of the sheet: `design.md`.
 - Cars are known by name and shown with `CarAvatar` (initials). There is no plate number.
+- **Photos (optional).** People set their own photo (Settings → Edit, same in every group); admins set a car's photo (Group → Edit car). Without one, the initials show. Files are in the public Storage bucket `avatars` (`users/<id>/…`, `cars/<group id>/…`), shrunk in the browser to a 256 px JPEG (`src/lib/avatars.ts`); rows keep the path in `avatar_path`. Rules in `*_avatars.sql`.
 - The database rejects overlapping bookings of one car (`no_overlap` exclusion constraint, `[)` ranges, so back-to-back is fine). The UI shows conflicts before submit, and maps Postgres `23P01` to "Someone just booked this car for that time."
 - A repeating booking (`booking_series`) is stored as normal `bookings` rows with `series_id`, so each day can be edited, returned or cancelled alone. Deleting a series removes only days that haven't started.
 - "Return" ends an in-progress booking now. "Cancel" deletes one that hasn't started (with Undo).

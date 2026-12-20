@@ -33,7 +33,7 @@ export function CarsSection() {
       <ul className="-my-1 flex flex-col">
         {cars.map((car) => (
           <li key={car.id} className="flex items-center gap-3 py-1.5">
-            <CarAvatar name={car.name} />
+            <CarAvatar name={car.name} photo={car.avatar_path} />
             <span className="min-w-0 flex-1 truncate text-body-medium text-text-primary">{car.name}</span>
             {isAdmin ? (
               <>

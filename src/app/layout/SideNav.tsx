@@ -67,7 +67,7 @@ export function SideNav() {
         aria-label={me.name}
         className="mt-auto flex items-center gap-2 rounded-2lg p-2 outline-none hover:bg-background-secondary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
-        <UserAvatar name={me.name} color={me.color} size="md" />
+        <UserAvatar name={me.name} color={me.color} photo={me.avatarPath} size="md" />
         <span className="hidden truncate text-body-medium text-text-primary lg:inline">{me.name}</span>
       </NavLink>
     </aside>

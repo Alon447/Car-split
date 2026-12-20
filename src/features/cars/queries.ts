@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useGroupId } from "@/features/groups/CurrentGroup";
+import { removeAvatar, uploadAvatar } from "@/lib/avatars";
 import { queryClient, queryKeys, showError, unwrap } from "@/lib/query";
 import { supabase } from "@/lib/supabase";
 
@@ -15,14 +16,26 @@ export function useCars() {
   });
 }
 
+/**
+ * Add or edit a car (admins). `photo`: a new file, `null` to remove it, or leave it out
+ * to keep the current one (`oldPhotoPath`).
+ */
 export function useSaveCar() {
   const groupId = useGroupId();
   return useMutation({
-    mutationFn: async (input: { id?: string; name: string }) => {
-      const row = { name: input.name.trim() };
-      return input.id
-        ? unwrap(await supabase.from("cars").update(row).eq("id", input.id))
-        : unwrap(await supabase.from("cars").insert({ ...row, group_id: groupId }));
+    mutationFn: async (input: { id?: string; name: string; photo?: File | null; oldPhotoPath?: string | null }) => {
+      const row: { name: string; avatar_path?: string | null } = { name: input.name.trim() };
+      if (input.photo !== undefined) {
+        row.avatar_path = input.photo ? await uploadAvatar(`cars/${groupId}`, input.photo) : null;
+      }
+      const { error } = input.id
+        ? await supabase.from("cars").update(row).eq("id", input.id)
+        : await supabase.from("cars").insert({ ...row, group_id: groupId });
+      if (error) {
+        await removeAvatar(row.avatar_path);
+        throw error;
+      }
+      if (input.photo !== undefined) await removeAvatar(input.oldPhotoPath);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.cars }),
     onError: showError,

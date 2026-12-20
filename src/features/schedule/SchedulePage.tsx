@@ -97,7 +97,7 @@ export function SchedulePage() {
           </ChoiceChip>
           {profiles.map((p) => (
             <ChoiceChip key={p.id} active={person === p.id} onClick={() => setPerson(person === p.id ? null : p.id)}>
-              <UserAvatar name={p.name} color={p.color} size="xs" />
+              <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="xs" />
               {p.name}
             </ChoiceChip>
           ))}

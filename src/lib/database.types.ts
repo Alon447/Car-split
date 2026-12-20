@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"cars": {
                   Row: {
-                    "created_at": string,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null
+                    "avatar_path": string | null,"created_at": string,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null
+                    "avatar_path"?: string | null,"created_at"?: string,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null
+                    "avatar_path"?: string | null,"created_at"?: string,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null
                   }
                   Relationships: [
                     {
@@ -207,14 +207,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"id": string,"name": string
+                    "avatar_path": string | null,"created_at": string,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id": string,"name": string
+                    "avatar_path"?: string | null,"created_at"?: string,"id": string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     

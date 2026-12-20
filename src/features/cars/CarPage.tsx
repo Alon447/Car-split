@@ -57,7 +57,7 @@ function CarDetails({ car, back }: { car: Car; back: React.ReactNode }) {
         leading={back}
         title={
           <span className="flex min-w-0 items-center gap-3">
-            <CarAvatar name={car.name} />
+            <CarAvatar name={car.name} photo={car.avatar_path} />
             <span className="truncate">{car.name}</span>
           </span>
         }

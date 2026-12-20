@@ -32,9 +32,9 @@ export function BookingRow({ booking, car, person, now, showPerson }: BookingRow
       className="tap flex w-full items-center gap-3 rounded-2xl p-2 text-start outline-none transition-colors hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
     >
       {showPerson && person ? (
-        <UserAvatar name={person.name} color={person.color} size="lg" />
+        <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="lg" />
       ) : (
-        <CarAvatar name={car?.name ?? ""} />
+        <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} />
       )}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1 truncate text-body-medium text-text-primary">

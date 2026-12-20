@@ -75,7 +75,7 @@ export function WeekGrid({ weekStart, cars, bookings, people, now }: WeekGridPro
                           colorClasses(person?.color).soft,
                         )}
                       >
-                        {person ? <UserAvatar name={person.name} color={person.color} size="xs" className="max-sm:hidden" /> : null}
+                        {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" className="max-sm:hidden" /> : null}
                         <bdi dir="ltr" className="truncate text-caption-2-medium text-text-primary tabular-nums">
                           {formatTime(s, locale)}–{e.getTime() === dayEnd.getTime() ? "24:00" : formatTime(e, locale)}
                         </bdi>

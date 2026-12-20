@@ -11,7 +11,7 @@ import { supabase } from "@/lib/supabase";
  */
 interface CurrentUser {
   session: Session | null;
-  profile: { id: string; name: string } | null;
+  profile: { id: string; name: string; avatar_path: string | null } | null;
   isLoading: boolean;
   signOut: () => Promise<void>;
 }
@@ -39,7 +39,7 @@ export function CurrentUserProvider({ children }: { children: ReactNode }) {
   const { data: profile, isLoading: profileLoading } = useQuery({
     queryKey: [...queryKeys.me, userId],
     enabled: !!userId,
-    queryFn: async () => maybe(await supabase.from("profiles").select("id, name").eq("id", userId!).maybeSingle()),
+    queryFn: async () => maybe(await supabase.from("profiles").select("id, name, avatar_path").eq("id", userId!).maybeSingle()),
   });
 
   const value: CurrentUser = {

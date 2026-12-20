@@ -123,7 +123,7 @@ export function DayTimeline({ day, cars, bookings, people, now }: DayTimelinePro
                       )}
                       style={{ insetInlineStart: `${pct(start)}%`, width: `max(${pct(end) - pct(start)}%, 6px)` }}
                     >
-                      {person ? <UserAvatar name={person.name} color={person.color} size="xs" /> : null}
+                      {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null}
                       <span className="flex min-w-0 flex-col leading-none">
                         <span className="truncate text-caption-1-semibold text-text-primary">{person?.name}</span>
                         {/* LTR box so a short block cuts the end ("16:34–18:…"), not the start, in Hebrew too. */}

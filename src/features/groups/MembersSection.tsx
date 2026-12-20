@@ -28,7 +28,7 @@ export function MembersSection() {
           const isMe = p.id === me.id;
           return (
             <li key={p.id} className="flex items-center gap-3 py-1.5">
-              <UserAvatar name={p.name} color={p.color} size="lg" />
+              <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="lg" />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-body-medium text-text-primary">
                   {p.name}
