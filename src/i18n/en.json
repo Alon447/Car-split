@@ -135,6 +135,8 @@
     "month": "Month",
     "list": "List",
     "byPerson": "By person",
+    "dayFree": "Nothing booked this day. Every car is free.",
+    "openDay": "Show in Day view",
     "blockLabel": "{{name}}, {{car}}, {{time}}",
     "cellLabel": "{{day}}, {{lane}}",
     "listHint": "Days that aren't listed have nothing booked, so every car is free.",

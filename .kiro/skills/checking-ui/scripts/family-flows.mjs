@@ -165,7 +165,19 @@ pass("month view shows booked days and fits", busyDays >= 10 && monthFits, `${bu
 await shot(alon, "busy-month");
 await dayCells.first().tap();
 await alon.waitForTimeout(800);
-pass("tapping a day in the month opens that day", (await alon.getByRole("radio", { name: T(/^Day$/, /^יום$/), checked: true }).count()) > 0 || (await alon.locator("div.relative.h-14").count()) > 0);
+// The day's bookings open in a sheet over the month; a booking opens from there and Back returns.
+const daySheet = alon.getByRole("dialog");
+const dayRows = await daySheet.getByRole("button", { name: /Mazda 3|Toyota Corolla|Kia Picanto/ }).count();
+const monthLabel = (await dayCells.first().getAttribute("aria-label")) ?? "";
+const expected = Number(monthLabel.match(/(\d+) (bookings|הזמנות)$/)?.[1] ?? (/(1 booking|הזמנה אחת)$/.test(monthLabel) ? 1 : 0));
+await shot(alon, "month-day-sheet");
+pass("tapping a day in the month lists its bookings in a sheet", dayRows > 0 && dayRows === expected && alon.url().includes("sheet=day"), `${dayRows} of ${expected}`);
+await daySheet.getByRole("button", { name: /Mazda 3|Toyota Corolla|Kia Picanto/ }).first().tap();
+await alon.waitForURL(/sheet=booking/);
+await alon.goBack();
+await alon.waitForURL(/sheet=day/);
+pass("Back from a booking returns to the day sheet", (await alon.getByRole("dialog").count()) === 1);
+await alon.keyboard.press("Escape");
 await alon.goto(base + "/my");
 await alon.waitForTimeout(1000);
 const mine = Number(sql(`select count(*) from bookings where user_id = '${uid("Alon")}' and end_at > now() and group_id = '${FAMILY}';`));

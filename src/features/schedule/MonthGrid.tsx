@@ -21,7 +21,7 @@ interface MonthGridProps {
   bookings: Booking[];
   people: Map<string, Profile>;
   now: Date;
-  /** Tapping a day opens it in the day view. */
+  /** Tapping a day opens its bookings in a sheet. */
   onPickDay: (day: Date) => void;
 }
 

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { RiArrowLeftSLine, RiArrowRightSLine, RiTeamLine } from "@remixicon/react";
-import { addDays, addMonths, startOfDay, startOfWeek } from "date-fns";
+import { addDays, addMonths, format, startOfDay, startOfWeek } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
 import { Page } from "@/components/app/Page";
@@ -11,6 +11,7 @@ import { useLang } from "@/i18n/useLang";
 import { formatDay, ltr } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
 import { useBookingsInRange } from "@/features/bookings/queries";
+import { useSheet } from "@/features/bookings/sheets";
 import { useCars } from "@/features/cars/queries";
 import { useMe } from "@/features/groups/CurrentGroup";
 import { useProfiles } from "@/features/people/queries";
@@ -55,6 +56,7 @@ export function SchedulePage() {
   const me = useMe();
   const { data: profiles = [] } = useProfiles();
   const { view, anchor, person, by, update } = useScheduleParams();
+  const { open } = useSheet();
   const grid = view !== "list";
   const canArrange = view === "day" || view === "week";
 
@@ -115,7 +117,7 @@ export function SchedulePage() {
             person={person}
             by={canArrange ? by : "car"}
             onStep={(dir) => update({ anchor: stepFrom(view, anchor, dir) })}
-            onPickDay={(day) => update({ view: "day", anchor: day })}
+            onPickDay={(day) => open({ kind: "day", day: format(day, "yyyy-MM-dd") })}
           />
         ) : (
           <AgendaList person={person} />

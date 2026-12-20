@@ -7,9 +7,11 @@ import { useSearchParams } from "react-router";
 export type Sheet =
   | { kind: "book"; car?: string; start?: string; end?: string }
   | { kind: "edit"; id: string }
-  | { kind: "booking"; id: string };
+  | { kind: "booking"; id: string }
+  /** One day's bookings (Schedule → Month), `day` as yyyy-MM-dd. */
+  | { kind: "day"; day: string };
 
-const PARAMS = ["sheet", "id", "car", "start", "end"] as const;
+const PARAMS = ["sheet", "id", "car", "start", "end", "day"] as const;
 
 export function useSheet() {
   const [params, setParams] = useSearchParams();
@@ -19,6 +21,7 @@ export function useSheet() {
   let sheet: Sheet | null = null;
   if (kind === "book") sheet = { kind, car: get("car"), start: get("start"), end: get("end") };
   else if ((kind === "edit" || kind === "booking") && get("id")) sheet = { kind, id: get("id")! };
+  else if (kind === "day" && /^\d{4}-\d{2}-\d{2}$/.test(get("day") ?? "")) sheet = { kind, day: get("day")! };
 
   const open = (next: Sheet) =>
     setParams((prev) => {
