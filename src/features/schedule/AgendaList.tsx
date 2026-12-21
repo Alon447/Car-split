@@ -47,7 +47,7 @@ export function AgendaList({ person }: { person: string | null }) {
   const series = allSeries.filter(
     (s) => (!person || s.user_id === person) && carById.has(s.car_id) && new Date(`${s.ends_on}T23:59`) > now,
   );
-  const byDay = groupByDay(bookings, today);
+  const byDay = groupByDay(bookings, today, until);
 
   // Booking from a day: 08:00 that day, or the next free quarter hour today.
   const bookOn = (day: Date) => {
@@ -107,14 +107,22 @@ export function AgendaList({ person }: { person: string | null }) {
   );
 }
 
-/** Bookings listed under the day they start; ones already in progress go under today. */
-function groupByDay(bookings: Booking[], today: Date): [Date, Booking[]][] {
+/**
+ * Each booking is listed under every day it covers, from today until the end of the loaded
+ * range, so a Sunday–Thursday booking shows on all five days. A booking that ends exactly
+ * at midnight doesn't appear on the next day.
+ */
+function groupByDay(bookings: Booking[], today: Date, until: Date): [Date, Booking[]][] {
   const map = new Map<number, Booking[]>();
   for (const b of bookings) {
-    const day = Math.max(startOfDay(startOf(b)).getTime(), today.getTime());
-    map.set(day, [...(map.get(day) ?? []), b]);
+    const end = endOf(b);
+    for (let day = startOfDay(startOf(b) < today ? today : startOf(b)); day < end && day < until; day = addDays(day, 1)) {
+      map.set(day.getTime(), [...(map.get(day.getTime()) ?? []), b]);
+    }
   }
-  return [...map.entries()].sort(([a], [b]) => a - b).map(([d, items]) => [new Date(d), items]);
+  return [...map.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([d, items]) => [new Date(d), items.sort((x, y) => startOf(x).getTime() - startOf(y).getTime())]);
 }
 
 function SeriesLine({ series, car, person, meId }: { series: Series; car?: Car; person?: Profile; meId: string }) {
