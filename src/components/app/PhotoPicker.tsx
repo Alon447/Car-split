@@ -65,7 +65,7 @@ export function PhotoButtons({ hasPhoto, onChange, isDisabled }: PhotoButtonsPro
       {hasPhoto ? (
         <Button
           className="tap"
-          variant="ghost"
+          variant="danger"
           size="small"
           leadingIcon={RiDeleteBinLine}
           disabled={isDisabled}

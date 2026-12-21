@@ -11,6 +11,7 @@ The app is a family tool you open for five seconds to see "is a car free?". Quie
 - **Group, don't repeat.** Related items share one card with dividers (the car list), not a stack of identical cards.
 - **Words carry the status.** "You, until 19:47" / "Free until 19:19 (Dana)". Color (dots, chips) is a second signal, never the only one.
 - **Spend boldness in one place.** The only filled blue button on a screen is the main action. Everything else is secondary/ghost.
+- **Button colors by job.** Anything that deletes or removes (cancel booking, delete repeating booking, remove car, member or photo, delete group) is `variant="danger"` (red), icon-only ones too; their confirm dialogs keep `AlertDialog`'s default danger button. Return is always filled blue (`primary`), on the car row, in booking details and in its confirm dialog (`variant="default"`).
 - No decoration that doesn't encode information: no gradients as decoration, no eyebrow labels, no numbered markers, no `→` on buttons.
 
 ## Copy

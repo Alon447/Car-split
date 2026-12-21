@@ -75,7 +75,7 @@ export function CarRow({ car, status, people, meId, now }: CarRowProps) {
           {t("now.book")}
         </Button>
       ) : mine ? (
-        <Button className="tap shrink-0" size="small" variant="secondary" onClick={() => setConfirmReturn(true)}>
+        <Button className="tap shrink-0" size="small" onClick={() => setConfirmReturn(true)}>
           {t("now.return")}
         </Button>
       ) : (

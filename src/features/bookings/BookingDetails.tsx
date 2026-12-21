@@ -137,7 +137,7 @@ function Details({ booking }: { booking: Booking }) {
         ) : null}
 
         {canEdit && series ? (
-          <Button variant="secondary" leadingIcon={RiDeleteBinLine} className="tap self-start" onClick={() => setConfirm("series")}>
+          <Button variant="danger" leadingIcon={RiDeleteBinLine} className="tap self-start" onClick={() => setConfirm("series")}>
             {t("booking.deleteSeries")}
           </Button>
         ) : null}
@@ -147,7 +147,7 @@ function Details({ booking }: { booking: Booking }) {
         <DrawerFooter>
           {phase === "upcoming" ? (
             <>
-              <Button className="tap" variant="secondary" leadingIcon={RiDeleteBinLine} onClick={() => setConfirm("cancel")}>
+              <Button className="tap" variant="danger" leadingIcon={RiDeleteBinLine} onClick={() => setConfirm("cancel")}>
                 {t("booking.cancelBooking")}
               </Button>
               <Button className="tap" leadingIcon={RiEditLine} onClick={() => open({ kind: "edit", id: booking.id })}>

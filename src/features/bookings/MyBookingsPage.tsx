@@ -97,7 +97,7 @@ function SeriesRow({ series, car }: { series: Series; car?: Car }) {
         </span>
         <span className="text-body-2-regular text-text-tertiary">{until}</span>
       </div>
-      <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("booking.deleteSeries")} onClick={() => setConfirm(true)} />
+      <Button className="tap" variant="danger" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("booking.deleteSeries")} onClick={() => setConfirm(true)} />
       <AlertDialog
         isOpen={confirm}
         onOpenChange={setConfirm}

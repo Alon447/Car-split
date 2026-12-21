@@ -50,7 +50,7 @@ export function MembersSection() {
               {isAdmin && !isMe ? (
                 <Button
                   className="tap"
-                  variant="secondary"
+                  variant="danger"
                   size="small"
                   iconOnly
                   leadingIcon={RiDeleteBinLine}

@@ -38,7 +38,7 @@ export function CarsSection() {
             {isAdmin ? (
               <>
                 <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiEditLine} aria-label={t("settings.editCar")} onClick={() => setEditing(car)} />
-                <Button className="tap" variant="secondary" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("settings.archiveCar")} onClick={() => setRemoving(car)} />
+                <Button className="tap" variant="danger" size="small" iconOnly leadingIcon={RiDeleteBinLine} aria-label={t("settings.archiveCar")} onClick={() => setRemoving(car)} />
               </>
             ) : null}
           </li>
