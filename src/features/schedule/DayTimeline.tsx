@@ -7,9 +7,9 @@ import { useDirection } from "@/components/foundations/direction/direction";
 import { useLang } from "@/i18n/useLang";
 import { colorClasses } from "@/lib/colors";
 import type { Booking, Car, Profile } from "@/lib/supabase";
-import { HOUR, MINUTE, formatTime, formatTimeRange } from "@/lib/time";
+import { HOUR, MINUTE, formatDayMonth, formatTime, ltr } from "@/lib/time";
 import { cx } from "@/utils/cx";
-import { endOf, startOf } from "@/features/bookings/availability";
+import { endOf, overlaps, startOf } from "@/features/bookings/availability";
 import { useSheet } from "@/features/bookings/sheets";
 import type { By, Lane } from "./lanes";
 
@@ -44,6 +44,10 @@ export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, no
   const dayEnd = addDays(dayStart, 1);
   const isToday = now >= dayStart && now < dayEnd;
   const pct = (date: Date) => ((date.getTime() - dayStart.getTime()) / (24 * HOUR)) * 100;
+  // A time on another day carries its date, so a multi-day booking reads "21/12 19:00–24/12 19:00",
+  // not "19:00–19:00".
+  const stamp = (date: Date) =>
+    date >= dayStart && date <= dayEnd ? formatTime(date, locale) : `${formatDayMonth(date)} ${formatTime(date, locale)}`;
 
   // Open scrolled to an hour before now (today) or to 07:00.
   const anchorHour = isToday ? Math.max(0, now.getHours() - 1) : 7;
@@ -110,13 +114,16 @@ export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, no
                   style={{ insetInlineStart: (h + 1) * HOUR_WIDTH }}
                 />
               ))}
-              {bookings.filter(lane.has).map((b) => {
+              {/* Only this day's bookings: the list covers the whole week, and a booking on another
+                  day would clamp to a negative width and show as a sliver at the day's edge. */}
+              {bookings.filter((b) => lane.has(b) && overlaps(b, dayStart, dayEnd)).map((b) => {
                 const start = startOf(b) < dayStart ? dayStart : startOf(b);
                 const end = endOf(b) > dayEnd ? dayEnd : endOf(b);
                 const person = people.get(b.user_id);
                 const car = carById.get(b.car_id);
                 // By car the block names the person; by person it names the car.
                 const title = by === "car" ? person?.name : car?.name;
+                const times = `${stamp(startOf(b))}–${stamp(endOf(b))}`;
                 return (
                   <button
                     key={b.id}
@@ -128,26 +135,30 @@ export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, no
                     aria-label={t("schedule.blockLabel", {
                       name: person?.name ?? "",
                       car: car?.name ?? "",
-                      time: `${formatTime(startOf(b), locale)}–${formatTime(endOf(b), locale)}`,
+                      time: times,
                     })}
-                    title={`${title ?? ""} ${formatTimeRange(startOf(b), endOf(b), locale)}`}
+                    title={`${title ?? ""} ${ltr(times)}`}
                     className={cx(
-                      "absolute inset-y-1.5 flex items-center gap-1.5 overflow-hidden rounded-lg border-s-4 px-1.5 text-start outline-none",
+                      // overflow-clip (not hidden) so the label inside can stick to the visible edge.
+                      "absolute inset-y-1.5 flex items-center overflow-clip rounded-lg border-s-4 px-1.5 text-start outline-none",
                       "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
                       colorClasses(person?.color).soft,
                     )}
                     style={{ insetInlineStart: `${pct(start)}%`, width: `max(${pct(end) - pct(start)}%, 6px)` }}
                   >
-                    {by === "car" ? (
-                      person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} emoji={person.emoji} size="xs" /> : null
-                    ) : car ? (
-                      <CarAvatar name={car.name} photo={car.avatar_path} emoji={car.emoji} color={car.emoji_color} size="sm" />
-                    ) : null}
-                    <span className="flex min-w-0 flex-col leading-none">
-                      <span className="truncate text-caption-1-semibold text-text-primary">{title}</span>
-                      {/* LTR box so a short block cuts the end ("16:34–18:…"), not the start, in Hebrew too. */}
-                      <span dir="ltr" className="max-w-full self-start truncate text-caption-2-regular text-text-secondary tabular-nums">
-                        {formatTime(startOf(b), locale)}–{formatTime(endOf(b), locale)}
+                    {/* Sticky: when the block starts before the scrolled-to hour, who and when stay in view. */}
+                    <span className="sticky start-2 flex min-w-0 items-center gap-1.5">
+                      {by === "car" ? (
+                        person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} emoji={person.emoji} size="xs" /> : null
+                      ) : car ? (
+                        <CarAvatar name={car.name} photo={car.avatar_path} emoji={car.emoji} color={car.emoji_color} size="sm" />
+                      ) : null}
+                      <span className="flex min-w-0 flex-col leading-none">
+                        <span className="truncate text-caption-1-semibold text-text-primary">{title}</span>
+                        {/* LTR box so a short block cuts the end ("16:34–18:…"), not the start, in Hebrew too. */}
+                        <span dir="ltr" className="max-w-full self-start truncate text-caption-2-regular text-text-secondary tabular-nums">
+                          {times}
+                        </span>
                       </span>
                     </span>
                   </button>

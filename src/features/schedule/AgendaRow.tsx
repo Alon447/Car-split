@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { RiRepeatLine } from "@remixicon/react";
-import { isSameDay } from "date-fns";
+import { addDays, startOfDay } from "date-fns";
 import { Chip } from "@/components/base/badges/chip";
 import { CarAvatar } from "@/components/app/CarAvatar";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
 import type { Booking, Car, Profile } from "@/lib/supabase";
-import { formatRange, formatTimeRange } from "@/lib/time";
+import { formatTime, ltr } from "@/lib/time";
 import { bookingPhase, endOf, startOf } from "@/features/bookings/availability";
 import { useSheet } from "@/features/bookings/sheets";
 
@@ -23,12 +23,19 @@ interface AgendaRowProps {
 /** One booking in the List view: which car, who, and when. Tapping opens the booking. */
 export function AgendaRow({ booking, car, person, meId, day, now }: AgendaRowProps) {
   const { t } = useTranslation();
-  const { locale, dayLabels } = useLang();
+  const { locale } = useLang();
   const { open } = useSheet();
   const start = startOf(booking);
   const end = endOf(booking);
-  const withinDay = isSameDay(start, day) && (isSameDay(end, day) || end.getTime() === new Date(day).setHours(24, 0, 0, 0));
-  const when = withinDay ? formatTimeRange(start, end, locale) : formatRange(start, end, locale, dayLabels, now);
+  // Only this day's part of a booking that spans several days: "19:00–24:00", "All day", "00:00–19:00".
+  const dayStart = startOfDay(day);
+  const dayEnd = addDays(dayStart, 1);
+  const from = start < dayStart ? dayStart : start;
+  const to = end > dayEnd ? dayEnd : end;
+  const when =
+    from.getTime() === dayStart.getTime() && to.getTime() === dayEnd.getTime()
+      ? t("schedule.allDay")
+      : ltr(`${formatTime(from, locale)}–${to.getTime() === dayEnd.getTime() ? "24:00" : formatTime(to, locale)}`);
   const who = person?.id === meId ? t("common.you") : (person?.name ?? "?");
 
   return (

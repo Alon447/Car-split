@@ -18,7 +18,7 @@ import { PersonPicker } from "./form/PersonPicker";
 import { SummaryLine } from "./form/SummaryLine";
 import { initialValues, useBookingForm, type FormValues } from "./form/useBookingForm";
 import { WhenFields } from "./form/WhenFields";
-import { useBooking, useBookingsInRange, useCreateBooking, useCreateSeries, useUpdateBooking } from "./queries";
+import { useBooking, useBookingsInRange, useCreateBooking, useCreateSeries, useTakeCar, useUpdateBooking } from "./queries";
 import { Sheet } from "./Sheet";
 import { useSheet, type Sheet as SheetState } from "./sheets";
 
@@ -73,9 +73,10 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
     options.find((o) => o.car.id === values.carId && !o.disabled)?.car.id ?? options.find((o) => !o.disabled)?.car.id ?? null;
 
   const create = useCreateBooking();
+  const takeCar = useTakeCar();
   const update = useUpdateBooking();
   const createSeries = useCreateSeries();
-  const pending = create.isPending || update.isPending || createSeries.isPending;
+  const pending = create.isPending || takeCar.isPending || update.isPending || createSeries.isPending;
 
   const submit = () => {
     if (error || !selected) return;
@@ -109,14 +110,23 @@ function FormSheet({ title, editing, initial }: { title: string; editing?: Booki
         { id: editing.id, car_id: selected, user_id: forId, start_at: start.toISOString(), end_at: end.toISOString(), note },
         { onSuccess: () => open({ kind: "booking", id: editing.id }) },
       );
-    } else {
-      // "Now" starts at the moment of the tap, not when the sheet opened.
-      const startAt = values.mode === "now" ? new Date() : start;
-      create.mutate(
-        { car_id: selected, user_id: forId, start_at: startAt.toISOString(), end_at: end.toISOString(), note },
+    } else if (values.mode === "now") {
+      // The database sets the start to its own "now", so a phone with a wrong clock can't shift it.
+      takeCar.mutate(
+        { car_id: selected, user_id: forId, end_at: end.toISOString(), note },
         {
           onSuccess: () => {
-            toast.success(values.mode === "now" ? t("now.taken") : t("book.booked"));
+            toast.success(t("now.taken"));
+            close();
+          },
+        },
+      );
+    } else {
+      create.mutate(
+        { car_id: selected, user_id: forId, start_at: start.toISOString(), end_at: end.toISOString(), note },
+        {
+          onSuccess: () => {
+            toast.success(t("book.booked"));
             close();
           },
         },
