@@ -66,9 +66,14 @@ export function formatTimeRange(start: Date, end: Date, locale: string): string 
  * A day, everywhere in the app: "יום ראשון 20/12" in Hebrew, "Sun 20/12" in English.
  * Day/month as numbers (not "20 בדצמ׳"), as the family reads dates. Kept LTR inside RTL text.
  */
+/** "20/12": day and month as numbers (no isolate; wrap it when it sits inside a sentence). */
+export function formatDayMonth(date: Date): string {
+  return `${date.getDate()}/${date.getMonth() + 1}`;
+}
+
 export function formatShortDate(date: Date, locale: string): string {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: locale.startsWith("he") ? "long" : "short" }).format(date);
-  return `${weekday} ${ltr(`${date.getDate()}/${date.getMonth() + 1}`)}`;
+  return `${weekday} ${ltr(formatDayMonth(date))}`;
 }
 
 export function formatLongDate(date: Date, locale: string): string {

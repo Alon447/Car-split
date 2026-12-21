@@ -265,6 +265,12 @@ isOneToOne: false
                            },
 "join_group":
 { Args: { "p_token": string }; Returns: string
+                           },
+"return_booking":
+{ Args: { "p_booking_id": string }; Returns: undefined
+                           },
+"take_car":
+{ Args: { "p_car_id": string,"p_end_at": string,"p_note"?: string,"p_user_id": string }; Returns: string
                            }
           }
           Enums: {

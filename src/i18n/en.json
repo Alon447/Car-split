@@ -96,6 +96,7 @@
     "endTime": "End time",
     "endInPast": "The end can't be in the past.",
     "alreadyFinished": "This booking already finished and can't be changed.",
+    "notStarted": "This booking hasn't started yet. Cancel it instead.",
     "when": "When?",
     "addNote": "Add a note",
     "forWhom": "For whom?",

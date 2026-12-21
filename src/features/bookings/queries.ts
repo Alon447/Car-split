@@ -120,14 +120,27 @@ export function useDeleteBooking() {
   });
 }
 
-/** End an in-progress booking now, freeing the car. */
+/** Start a booking now. "Now" is the database's clock, not the phone's. */
+export function useTakeCar() {
+  return useMutation({
+    mutationFn: async (input: Pick<Booking, "car_id" | "user_id" | "end_at"> & { note?: string | null }) =>
+      unwrap(
+        await supabase.rpc("take_car", {
+          p_car_id: input.car_id,
+          p_user_id: input.user_id,
+          p_end_at: input.end_at,
+          p_note: input.note ?? undefined,
+        }),
+      ),
+    onSettled: refreshBookings,
+    onError: showError,
+  });
+}
+
+/** End an in-progress booking now (the database's clock), freeing the car. */
 export function useReturnBooking() {
   return useMutation({
-    mutationFn: async (booking: Booking) => {
-      // Right now; the end must still be after the start (returned the moment it was taken).
-      const end = Math.max(Date.now(), new Date(booking.start_at).getTime() + 1_000);
-      return unwrap(await supabase.from("bookings").update({ end_at: new Date(end).toISOString() }).eq("id", booking.id));
-    },
+    mutationFn: async (booking: Booking) => unwrap(await supabase.rpc("return_booking", { p_booking_id: booking.id })),
     onSettled: refreshBookings,
     onError: showError,
   });

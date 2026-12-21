@@ -50,6 +50,7 @@ const MESSAGES: Record<string, string> = {
   CS001: "book.inPast",
   CS002: "book.endInPast",
   CS003: "book.alreadyFinished",
+  CS004: "book.notStarted",
   CS011: "errors.adminOnly",
   CS020: "errors.inviteExpired",
   CS021: "errors.lastAdmin",
