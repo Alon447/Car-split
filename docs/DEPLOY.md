@@ -83,6 +83,20 @@ of the app that was already open, or cached by the PWA service worker, still ask
 **Check after a release:** open `https://<site>/assets/does-not-exist.js`; it must be a 404, not the
 app's HTML.
 
+**Check before changing `vercel.json`, the PWA settings in `vite.config.ts`, the router's lazy pages
+or `staleChunks.ts`:** `node scripts/check-stale-chunks.mjs` must print `PASS`. It builds two
+versions, opens the first, "deploys" the second, lets the new service worker take over and then
+opens a page that wasn't loaded yet: the app must reload once onto the new version, with no error
+screen.
+
+**Second report, same day ("Failed to fetch dynamically imported module …/SchedulePage-C5hYX2JW.js").**
+That file name belongs to the build *before* the fix (`6057a52`): the phone had kept the old app
+open in the background, so it never ran the reload code. When the next release's service worker
+took over and deleted the old cached files, the old app hit a 404 and had nothing to recover with.
+Phones need to load a fixed version once (fully close and reopen the app); from then on releases
+recover by themselves. To tell which version a phone runs, compare the file name in the error with
+the `SchedulePage-*.js` name in the live `index-*.js`: different hash = an old copy.
+
 Sources: [Vite: load error handling](https://vite.dev/guide/build#load-error-handling),
 [Vercel rewrites](https://vercel.com/docs/project-configuration/vercel-json#rewrites),
 [version skew explained (OpenReplay)](https://blog.openreplay.com/fix-failed-fetch-dynamic-import/).
