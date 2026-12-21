@@ -53,19 +53,23 @@ function Shell() {
     <div className="min-h-dvh bg-background-secondary-default md:flex">
       <SideNav />
       {/* Width and centering come from each page's <Page>. */}
-      <main className="w-full min-w-0 flex-1 px-4 pb-32 md:px-8 md:pb-12">
+      <main className="pb-tabs w-full min-w-0 flex-1 px-4 md:px-8 md:pb-12">
         <Outlet />
       </main>
-      {/* Phones only: on wider windows "New booking" sits in the side navigation. */}
-      <Button
-        size="medium"
-        leadingIcon={RiAddLine}
-        onClick={() => open({ kind: "book" })}
-        className="fixed bottom-20 end-4 z-30 h-12 rounded-full px-4 shadow-lg md:hidden"
-      >
-        {t("nav.book")}
-      </Button>
-      <BottomTabs />
+      {/* Phones only: on wider windows "New booking" sits in the side navigation. It rides on the
+          tab bar, so it's always just above it, whatever the phone does with the bottom edge. */}
+      <BottomTabs
+        action={
+          <Button
+            size="medium"
+            leadingIcon={RiAddLine}
+            onClick={() => open({ kind: "book" })}
+            className="absolute bottom-full end-4 mb-4 h-12 rounded-full px-4 shadow-lg"
+          >
+            {t("nav.book")}
+          </Button>
+        }
+      />
       <BookingSheets />
     </div>
   );

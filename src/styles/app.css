@@ -168,3 +168,9 @@
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+
+/* Room under the page so the last row can scroll clear of the tabs and the floating button.
+ * A utility (not a plain class) so `md:pb-12` can still override it on wider screens. */
+@utility pb-tabs {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom) + 5rem);
+}
