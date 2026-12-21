@@ -139,6 +139,7 @@
     "dayFree": "Nothing booked this day. Every car is free.",
     "openDay": "Show in Day view",
     "blockLabel": "{{name}}, {{car}}, {{time}}",
+    "allDay": "All day",
     "cellLabel": "{{day}}, {{lane}}",
     "listHint": "Days that aren't listed have nothing booked, so every car is free.",
     "nothingAhead": "Nothing booked in the next {{count}} days.",
