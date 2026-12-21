@@ -222,7 +222,10 @@
     "add": "Add photo",
     "change": "Change photo",
     "remove": "Remove photo",
-    "unreadable": "That file can't be opened as a photo. Pick a JPEG or PNG."
+    "unreadable": "That file can't be opened as a photo. Pick a JPEG or PNG.",
+    "emoji": "Or an emoji",
+    "noEmoji": "No emoji, show the initials",
+    "background": "Background color"
   },
   "errors": {
     "adminOnly": "Only an admin of the group can do that.",

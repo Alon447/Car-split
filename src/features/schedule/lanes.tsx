@@ -41,7 +41,7 @@ export function usePersonLanes(people: Profile[], meId: string): Lane[] {
     name: p.id === meId ? t("common.you") : p.name,
     label: (
       <span className="flex min-w-0 items-center gap-1.5">
-        <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="xs" />
+        <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} emoji={p.emoji} size="xs" />
         <span data-lane-name className="line-clamp-2 min-w-0 text-caption-1-medium text-text-primary">
           {p.id === meId ? t("common.you") : p.name}
         </span>

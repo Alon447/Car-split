@@ -20,23 +20,40 @@
  *   People 1–8           avatars and timeline blocks. Hues kept away from blue, lime,
  *                        yellow and rose so a person never looks like a status or a button.
  *                        Shades chosen for ≥ 4.5:1 with white initials (WCAG 1.4.3).
- * Cars have no color of their own: they're told apart by name.
+ *   Car backgrounds 2–6  optional soft tints behind a car's emoji or initials (admins pick).
+ *                        Pale, and kept away from blue, lime, yellow and rose like people.
+ *                        Cars are still told apart by name; the tint is only a second cue.
  * ------------------------------------------------------------------------- */
 :root {
   --app-car-available: var(--color-lime-600);
   --app-car-soon: var(--color-amber-500);
   --app-car-in-use: var(--color-rose-600);
+  --app-car-bg-2: var(--color-teal-100);
+  --app-car-bg-3: var(--color-violet-100);
+  --app-car-bg-4: var(--color-orange-100);
+  --app-car-bg-5: var(--color-pink-100);
+  --app-car-bg-6: var(--color-cyan-100);
 }
 .dark {
   --app-car-available: var(--color-lime-400);
   --app-car-soon: var(--color-amber-400);
   --app-car-in-use: var(--color-rose-400);
+  --app-car-bg-2: color-mix(in oklab, var(--color-teal-400) 22%, #232323);
+  --app-car-bg-3: color-mix(in oklab, var(--color-violet-400) 22%, #232323);
+  --app-car-bg-4: color-mix(in oklab, var(--color-orange-400) 22%, #232323);
+  --app-car-bg-5: color-mix(in oklab, var(--color-pink-400) 22%, #232323);
+  --app-car-bg-6: color-mix(in oklab, var(--color-cyan-400) 22%, #232323);
 }
 @theme inline {
   /* Status dots; the chips use BoardUI's status-lime/yellow/rose pairs, same hues. */
   --color-car-available: var(--app-car-available);
   --color-car-soon: var(--app-car-soon);
   --color-car-in-use: var(--app-car-in-use);
+  --color-car-bg-2: var(--app-car-bg-2);
+  --color-car-bg-3: var(--app-car-bg-3);
+  --color-car-bg-4: var(--app-car-bg-4);
+  --color-car-bg-5: var(--app-car-bg-5);
+  --color-car-bg-6: var(--app-car-bg-6);
   --color-person-1: var(--color-teal-700);
   --color-person-2: var(--color-orange-700);
   --color-person-3: var(--color-pink-700);

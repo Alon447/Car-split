@@ -55,13 +55,13 @@ export function CarRow({ car, status, people, meId, now }: CarRowProps) {
         to={status.kind === "in_use" ? { search: `?sheet=booking&id=${status.current.id}` } : `/cars/${car.id}`}
         className="tap flex min-w-0 flex-1 items-center gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
-        <CarAvatar name={car.name} photo={car.avatar_path} />
+        <CarAvatar name={car.name} photo={car.avatar_path} emoji={car.emoji} color={car.emoji_color} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-headline-semibold text-text-primary">{car.name}</span>
           {/* The holder's avatar, or a status dot. The words say the same, so color isn't the only signal. */}
           <span className="flex min-w-0 items-center gap-1.5 text-body-regular text-text-secondary">
             {holder ? (
-              <UserAvatar name={holder.name} color={holder.color} photo={holder.avatarPath} size="xs" />
+              <UserAvatar name={holder.name} color={holder.color} photo={holder.avatarPath} emoji={holder.emoji} size="xs" />
             ) : (
               <span aria-hidden className={cx("mx-1.5 size-2 shrink-0 rounded-full", DOT[status.kind])} />
             )}

@@ -48,6 +48,15 @@ begin
   insert into public.cars (group_id, name) values (g, 'QA car 1'), (g, 'QA car 2');
   insert into ids select 'c1', id from public.cars where group_id = g and name = 'QA car 1';
   insert into ids select 'c2', id from public.cars where group_id = g and name = 'QA car 2';
+  update public.cars set emoji = '🚙', emoji_color = 2 where id = pg_temp.id('c2');
+  if (select emoji || emoji_color from public.cars where id = pg_temp.id('c2')) = '🚙2'
+  then raise notice 'PASS admin sets a car''s emoji and color';
+  else raise notice 'FAIL car emoji not saved'; end if;
+  begin
+    update public.cars set emoji_color = 9 where id = pg_temp.id('c2');
+    raise notice 'FAIL an unknown car color was accepted';
+  exception when check_violation then raise notice 'PASS unknown car color rejected';
+  end;
   insert into ids values ('t1', (public.create_invite(g)->>'token')::uuid);
 end $$;
 
@@ -197,6 +206,18 @@ begin
     raise notice 'FAIL member renamed a car';
   exception when sqlstate 'CS011' then raise notice 'PASS member edits notes but can''t rename cars (CS011)';
   end;
+  begin
+    update public.cars set emoji = '🏎️', emoji_color = 3 where id = c1;
+    raise notice 'FAIL member changed a car''s emoji';
+  exception when sqlstate 'CS011' then raise notice 'PASS member can''t change a car''s emoji or color (CS011)';
+  end;
+  update public.profiles set emoji = '🦊' where id = auth.uid();
+  if (select emoji from public.profiles where id = auth.uid()) = '🦊'
+  then raise notice 'PASS member sets their own emoji';
+  else raise notice 'FAIL own emoji not saved'; end if;
+  update public.profiles set emoji = '🐼' where id = '00000000-0000-0000-0000-00000000000a';
+  get diagnostics n = row_count;
+  if n = 0 then raise notice 'PASS member can''t change someone else''s emoji'; else raise notice 'FAIL member changed another person''s emoji'; end if;
   update public.groups set name = 'Mine' where id = pg_temp.id('g');
   get diagnostics n = row_count;
   if n = 0 then raise notice 'PASS member can''t rename the group'; else raise notice 'FAIL member renamed the group'; end if;

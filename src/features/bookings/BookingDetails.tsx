@@ -95,7 +95,7 @@ function Details({ booking }: { booking: Booking }) {
       <DrawerHeader title={car?.name ?? t("booking.title")} closeLabel={t("common.close")} />
       <DrawerBody className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} />
+          <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} emoji={car?.emoji} color={car?.emoji_color} />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-headline-medium text-text-primary">{formatRange(startOf(booking), end, locale, dayLabels, now)}</span>
           </div>
@@ -103,7 +103,7 @@ function Details({ booking }: { booking: Booking }) {
         </div>
 
         <div className="flex items-center gap-2">
-          {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="md" /> : null}
+          {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} emoji={person.emoji} size="md" /> : null}
           <span className="text-body-medium text-text-primary">{person?.id === me.id ? t("common.you") : person?.name}</span>
         </div>
 

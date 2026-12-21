@@ -43,5 +43,5 @@ export function useMe(): Profile {
   const { profile } = useCurrentUser();
   const { group } = useGroup();
   if (!profile) throw new Error("No current user");
-  return { id: profile.id, name: profile.name, role: group.role, color: group.color, avatarPath: profile.avatar_path };
+  return { id: profile.id, name: profile.name, role: group.role, color: group.color, avatarPath: profile.avatar_path, emoji: profile.emoji };
 }

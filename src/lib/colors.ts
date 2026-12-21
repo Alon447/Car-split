@@ -26,3 +26,23 @@ const COLORS: Record<number, ColorClasses> = {
 export function colorClasses(color: number | null | undefined): ColorClasses {
   return COLORS[color ?? 1] ?? COLORS[1];
 }
+
+/**
+ * Car avatar backgrounds, stored as `cars.emoji_color` 1..6. 1 is the neutral square
+ * (the default); 2–6 are soft tints (`car-bg-*` in app.css), kept away from the accent
+ * blue and the status lime/amber/rose so a car never reads as a button or a status.
+ */
+export const CAR_COLOR_IDS = [1, 2, 3, 4, 5, 6] as const;
+
+const CAR_COLORS: Record<number, string> = {
+  1: "bg-background-tertiary-default",
+  2: "bg-car-bg-2",
+  3: "bg-car-bg-3",
+  4: "bg-car-bg-4",
+  5: "bg-car-bg-5",
+  6: "bg-car-bg-6",
+};
+
+export function carColorClass(color: number | null | undefined): string {
+  return CAR_COLORS[color ?? 1] ?? CAR_COLORS[1];
+}

@@ -25,7 +25,7 @@ export function PersonPicker({ people, meId, value, onChange }: PersonPickerProp
       <div className="flex flex-wrap gap-2">
         {ordered.map((p) => (
           <ChoiceChip key={p.id} active={p.id === value} onClick={() => onChange(p.id)}>
-            <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="xs" />
+            <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} emoji={p.emoji} size="xs" />
             {p.id === meId ? t("common.you") : p.name}
           </ChoiceChip>
         ))}

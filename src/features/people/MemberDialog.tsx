@@ -9,7 +9,9 @@ import { PhotoButtons, usePhotoDraft } from "@/components/app/PhotoPicker";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useGroup, useMe } from "@/features/groups/CurrentGroup";
 import type { Profile } from "@/lib/supabase";
-import { useSaveMyPhoto, useSaveName, useUpdateMember } from "./queries";
+import { EmojiPicker } from "@/components/app/EmojiPicker";
+import { PERSON_EMOJIS } from "@/lib/emoji";
+import { useSaveMyPhoto, useSaveProfile, useUpdateMember } from "./queries";
 
 interface MemberDialogProps {
   isOpen: boolean;
@@ -35,7 +37,7 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
   const { t } = useTranslation();
   const me = useMe();
   const { group } = useGroup();
-  const saveName = useSaveName();
+  const saveProfile = useSaveProfile();
   const update = useUpdateMember();
   const savePhoto = useSaveMyPhoto();
   const isMe = member.id === me.id;
@@ -46,13 +48,27 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
   const [admin, setAdmin] = useState(member.role === "admin");
   const [touched, setTouched] = useState(false);
   const [photo, setPhoto] = usePhotoDraft();
-  const pending = saveName.isPending || update.isPending || savePhoto.isPending;
+  const [emoji, setEmoji] = useState(member.emoji);
+  const hasPhoto = photo ? !!photo.file : !!member.avatarPath;
+  const pending = saveProfile.isPending || update.isPending || savePhoto.isPending;
+
+  // The last thing picked is what shows: a new photo clears the emoji and vice versa.
+  const pickPhoto = (file: File | null) => {
+    setPhoto(file);
+    if (file) setEmoji(null);
+  };
+  const pickEmoji = (next: string | null) => {
+    setEmoji(next);
+    if (next && hasPhoto) setPhoto(null);
+  };
 
   const submit = async () => {
     setTouched(true);
     if (isMe && name.trim() === "") return;
     try {
-      if (isMe && name.trim() !== member.name) await saveName.mutateAsync({ id: member.id, name });
+      if (isMe && (name.trim() !== member.name || emoji !== member.emoji)) {
+        await saveProfile.mutateAsync({ id: member.id, name, emoji });
+      }
       if (canSetPhoto && photo) await savePhoto.mutateAsync({ id: member.id, file: photo.file, oldPath: member.avatarPath });
       const role = canSetRole ? (admin ? "admin" : "member") : member.role;
       if (color !== member.color || role !== member.role) {
@@ -80,11 +96,10 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
             color={color}
             photo={photo ? null : member.avatarPath}
             src={photo?.url}
+            emoji={emoji}
             size="xl"
           />
-          {canSetPhoto ? (
-            <PhotoButtons hasPhoto={photo ? !!photo.file : !!member.avatarPath} onChange={setPhoto} isDisabled={pending} />
-          ) : null}
+          {canSetPhoto ? <PhotoButtons hasPhoto={hasPhoto} onChange={pickPhoto} isDisabled={pending} /> : null}
         </div>
         {isMe ? (
           <Input
@@ -95,6 +110,16 @@ function MemberForm({ member, onDone }: { member: Profile; onDone: () => void })
             autoFocus
             isInvalid={touched && name.trim() === ""}
             errorMessage={t("settings.nameRequired")}
+          />
+        ) : null}
+        {isMe ? (
+          <EmojiPicker
+            label={t("photo.emoji")}
+            emojis={PERSON_EMOJIS}
+            value={emoji}
+            onChange={pickEmoji}
+            initials={Array.from(name.trim())[0]?.toUpperCase() ?? ""}
+            isDisabled={pending}
           />
         ) : null}
         <ColorSwatches label={t("group.colorHere", { group: group.name })} value={color} onChange={setColor} />

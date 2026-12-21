@@ -122,14 +122,14 @@ function SeriesLine({ series, car, person, meId }: { series: Series; car?: Car; 
   const { days, hours, until } = useSeriesSummary()(series);
   return (
     <div className="flex items-center gap-3 p-2">
-      <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} />
+      <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} emoji={car?.emoji} color={car?.emoji_color} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-1 truncate text-body-medium text-text-primary">
           {car?.name}
           <RiRepeatLine className="size-4 shrink-0 text-foreground-icon-tertiary" aria-hidden />
         </span>
         <span className="flex min-w-0 items-center gap-1.5 text-body-regular text-text-secondary">
-          {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null}
+          {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} emoji={person.emoji} size="xs" /> : null}
           <span className="truncate">
             {person?.id === meId ? t("common.you") : person?.name}, {days}, <bdi dir="ltr">{hours}</bdi>
           </span>

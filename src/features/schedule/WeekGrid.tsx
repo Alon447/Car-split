@@ -106,13 +106,13 @@ export function WeekGrid({ weekStart, lanes, by = "car", cars, bookings, people,
                       >
                         {by === "car" ? (
                           <span className="flex min-w-0 max-w-full items-center gap-1">
-                            {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null}
+                            {person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} emoji={person.emoji} size="xs" /> : null}
                             <span className="truncate text-caption-2-semibold text-text-primary max-sm:hidden">{person?.name}</span>
                           </span>
                         ) : (
                           // Which car: its initials on phones ("M3"), the name when there's room.
                           <span className="max-w-full truncate text-caption-2-semibold text-text-primary">
-                            <bdi className="sm:hidden">{carInitials(car?.name ?? "")}</bdi>
+                            <bdi className="sm:hidden">{car?.emoji || carInitials(car?.name ?? "")}</bdi>
                             <span className="max-sm:hidden">{car?.name}</span>
                           </span>
                         )}

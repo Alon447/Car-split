@@ -18,13 +18,25 @@ export function useCars() {
 
 /**
  * Add or edit a car (admins). `photo`: a new file, `null` to remove it, or leave it out
- * to keep the current one (`oldPhotoPath`).
+ * to keep the current one (`oldPhotoPath`). `emoji` (null = initials) and `emojiColor`
+ * (background tint 1..6) are always saved.
  */
 export function useSaveCar() {
   const groupId = useGroupId();
   return useMutation({
-    mutationFn: async (input: { id?: string; name: string; photo?: File | null; oldPhotoPath?: string | null }) => {
-      const row: { name: string; avatar_path?: string | null } = { name: input.name.trim() };
+    mutationFn: async (input: {
+      id?: string;
+      name: string;
+      photo?: File | null;
+      oldPhotoPath?: string | null;
+      emoji: string | null;
+      emojiColor: number;
+    }) => {
+      const row: { name: string; emoji: string | null; emoji_color: number; avatar_path?: string | null } = {
+        name: input.name.trim(),
+        emoji: input.emoji,
+        emoji_color: input.emojiColor,
+      };
       if (input.photo !== undefined) {
         row.avatar_path = input.photo ? await uploadAvatar(`cars/${groupId}`, input.photo) : null;
       }

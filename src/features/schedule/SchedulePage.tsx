@@ -104,7 +104,7 @@ export function SchedulePage() {
             .sort((a, b) => Number(b.id === me.id) - Number(a.id === me.id))
             .map((p) => (
               <ChoiceChip key={p.id} active={person === p.id} onClick={() => update({ person: person === p.id ? null : p.id })}>
-                <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} size="xs" />
+                <UserAvatar name={p.name} color={p.color} photo={p.avatarPath} emoji={p.emoji} size="xs" />
                 {p.id === me.id ? t("common.you") : p.name}
               </ChoiceChip>
             ))}

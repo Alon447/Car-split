@@ -86,7 +86,7 @@ function SeriesRow({ series, car }: { series: Series; car?: Car }) {
 
   return (
     <div className="flex items-center gap-3 p-2">
-      <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} />
+      <CarAvatar name={car?.name ?? ""} photo={car?.avatar_path} emoji={car?.emoji} color={car?.emoji_color} />
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-center gap-1 truncate text-body-medium text-text-primary">
           {car?.name}

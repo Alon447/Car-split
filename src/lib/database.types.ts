@@ -95,14 +95,14 @@ isOneToOne: false
                   ]
                 },"cars": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null
+                    "avatar_path": string | null,"created_at": string,"emoji": string | null,"emoji_color": number,"group_id": string,"id": string,"is_active": boolean,"name": string,"notes": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null
+                    "avatar_path"?: string | null,"created_at"?: string,"emoji"?: string | null,"emoji_color"?: number,"group_id": string,"id"?: string,"is_active"?: boolean,"name": string,"notes"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null
+                    "avatar_path"?: string | null,"created_at"?: string,"emoji"?: string | null,"emoji_color"?: number,"group_id"?: string,"id"?: string,"is_active"?: boolean,"name"?: string,"notes"?: string | null
                   }
                   Relationships: [
                     {
@@ -207,14 +207,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"created_at": string,"id": string,"name": string
+                    "avatar_path": string | null,"created_at": string,"emoji": string | null,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"created_at"?: string,"id": string,"name": string
+                    "avatar_path"?: string | null,"created_at"?: string,"emoji"?: string | null,"id": string,"name": string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"created_at"?: string,"id"?: string,"name"?: string
+                    "avatar_path"?: string | null,"created_at"?: string,"emoji"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     

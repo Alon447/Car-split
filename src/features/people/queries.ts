@@ -11,13 +11,22 @@ export function useProfiles() {
     queryKey: [...queryKeys.profiles, groupId],
     queryFn: async (): Promise<Profile[]> => {
       const rows = unwrap(
-        await supabase.from("group_members").select("role, color, joined_at, profiles(id, name, avatar_path)").eq("group_id", groupId),
+        await supabase.from("group_members").select("role, color, joined_at, profiles(id, name, avatar_path, emoji)").eq("group_id", groupId),
       );
       return rows
         .sort((a, b) => a.joined_at.localeCompare(b.joined_at) || (a.profiles?.name ?? "").localeCompare(b.profiles?.name ?? ""))
         .flatMap((r) =>
           r.profiles
-            ? [{ id: r.profiles.id, name: r.profiles.name, role: r.role as Role, color: r.color, avatarPath: r.profiles.avatar_path }]
+            ? [
+                {
+                  id: r.profiles.id,
+                  name: r.profiles.name,
+                  role: r.role as Role,
+                  color: r.color,
+                  avatarPath: r.profiles.avatar_path,
+                  emoji: r.profiles.emoji,
+                },
+              ]
             : [],
         );
     },
@@ -30,11 +39,11 @@ export function useProfileMap(): Map<string, Profile> {
   return new Map((data ?? []).map((p) => [p.id, p]));
 }
 
-/** Your name, the same in every group. */
-export function useSaveName() {
+/** Your name and emoji (null = your initial), the same in every group. */
+export function useSaveProfile() {
   return useMutation({
-    mutationFn: async ({ id, name }: { id: string; name: string }) =>
-      unwrap(await supabase.from("profiles").update({ name: name.trim() }).eq("id", id)),
+    mutationFn: async ({ id, name, emoji }: { id: string; name: string; emoji: string | null }) =>
+      unwrap(await supabase.from("profiles").update({ name: name.trim(), emoji }).eq("id", id)),
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.me }),

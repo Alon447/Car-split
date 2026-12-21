@@ -56,7 +56,7 @@ Every rule here comes from a published source. When you make a UI decision, find
   - **Accent blue**: primary buttons, selected chips, focus ring, the "now" line. Nothing decorative.
   - **Status**: lime = available, yellow/amber = booked soon, rose = in use. Only for car status.
   - **People 1–8** (`person-*`): avatars and timeline blocks. Hues kept away from blue, lime, yellow and rose.
-  - **Cars** have no color. They're told apart by name.
+  - **Car backgrounds 1–6** (`car-bg-*`, `carColorClass()`): optional pale tints behind a car's emoji or initials, picked by admins; 1 = neutral (default). Pale and away from blue, lime, yellow and rose, so a car never reads as a person (those are solid and round), a button or a status. Cars are still told apart by name.
 - Never use raw palette classes in components (BoardUI rule). Add a token in `app.css` if a new role is needed.
 - [Material dark theme](https://m2.material.io/design/color/dark-theme.html): dark grey #121212 page, never pure black; higher surfaces are lighter; off-white text; desaturated accents.
 

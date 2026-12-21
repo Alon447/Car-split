@@ -23,6 +23,8 @@ export interface Profile {
   color: number;
   /** Photo path in the avatars bucket, or null for initials. */
   avatarPath: string | null;
+  /** Their emoji, shown instead of the initial when there's no photo. */
+  emoji: string | null;
 }
 /** A group you belong to, with your role and color in it. */
 export interface Group {

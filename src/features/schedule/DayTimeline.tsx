@@ -139,9 +139,9 @@ export function DayTimeline({ day, lanes, by = "car", cars, bookings, people, no
                     style={{ insetInlineStart: `${pct(start)}%`, width: `max(${pct(end) - pct(start)}%, 6px)` }}
                   >
                     {by === "car" ? (
-                      person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} size="xs" /> : null
+                      person ? <UserAvatar name={person.name} color={person.color} photo={person.avatarPath} emoji={person.emoji} size="xs" /> : null
                     ) : car ? (
-                      <CarAvatar name={car.name} photo={car.avatar_path} size="sm" />
+                      <CarAvatar name={car.name} photo={car.avatar_path} emoji={car.emoji} color={car.emoji_color} size="sm" />
                     ) : null}
                     <span className="flex min-w-0 flex-col leading-none">
                       <span className="truncate text-caption-1-semibold text-text-primary">{title}</span>
