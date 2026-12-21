@@ -1,16 +1,21 @@
+import type { ReactNode } from "react";
 import { NavLink } from "react-router";
 import { useTranslation } from "react-i18next";
 import { cx } from "@/utils/cx";
 import { NAV_ITEMS } from "./navItems";
 
-/** Phone navigation, fixed to the bottom of the screen. */
-export function BottomTabs() {
+/**
+ * Phone navigation, fixed to the bottom of the screen. `action` (the "New booking" button)
+ * is drawn just above the bar and moves with it.
+ */
+export function BottomTabs({ action }: { action?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <nav
       aria-label="Main"
       className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-separator-border bg-background-primary-default md:hidden"
     >
+      {action}
       <ul className="mx-auto grid max-w-lg grid-cols-4">
         {NAV_ITEMS.map((item) => (
           <li key={item.to}>
