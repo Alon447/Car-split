@@ -34,6 +34,14 @@ const server = createServer((req, res) => {
 
 const browser = await chromium.launch({ channel: process.env.BROWSER ?? "msedge", headless: true });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true });
+// Remember if the error screen ever shows, even for a moment before a reload (sessionStorage
+// survives the reload). A flash of "Unexpected Application Error" is what users report.
+await ctx.addInitScript(() => {
+  const ERR = /Unexpected Application Error|Failed to fetch dynamically|Importing a module script failed|MIME type/;
+  new MutationObserver(() => {
+    if (ERR.test(document.body?.innerText ?? "")) sessionStorage.setItem("skew-check:flash", document.body.innerText.slice(0, 300));
+  }).observe(document, { subtree: true, childList: true, characterData: true });
+});
 const page = await ctx.newPage();
 const requests = [];
 page.on("response", (r) => r.url().includes("/assets/JoinPage") && requests.push(`${r.status()} ${r.url().split("/").pop()}`));
@@ -63,10 +71,11 @@ await page.evaluate(() => {
 await page.waitForTimeout(4000);
 const entryNow = await page.evaluate(() => document.querySelector('script[type=module]')?.getAttribute("src"));
 const body = await page.locator("body").innerText();
-const broken = /Unexpected Application Error|Failed to fetch dynamically|Importing a module script failed|MIME type/.test(body);
+const flash = await page.evaluate(() => sessionStorage.getItem("skew-check:flash"));
+const broken = /Unexpected Application Error|Failed to fetch dynamically|Importing a module script failed|MIME type/.test(body) || !!flash;
 console.log("JoinPage requests:", requests.join(", "));
 console.log("reloads after the tap:", loads, "| app now:", entryNow);
-console.log(broken ? `FAIL error screen shown:\n${body.slice(0, 300)}` : "PASS recovered on the new version without an error screen");
+console.log(broken ? `FAIL error screen shown:\n${(flash ?? body).slice(0, 300)}` : "PASS recovered on the new version without an error screen");
 await browser.close();
 server.close();
 process.exit(broken ? 1 : 0);

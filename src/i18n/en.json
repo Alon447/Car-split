@@ -1,6 +1,11 @@
 {
   "app": {
-    "name": "Car-split"
+    "name": "Car-split",
+    "loadFailedTitle": "This screen didn't load",
+    "loadFailedBody": "The app may have just been updated, or the connection dropped. Reload to continue.",
+    "crashTitle": "Something went wrong",
+    "crashBody": "Reload the app to continue.",
+    "reload": "Reload"
   },
   "nav": {
     "now": "Now",
