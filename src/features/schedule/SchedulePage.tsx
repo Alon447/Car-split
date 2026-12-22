@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { RiArrowLeftSLine, RiArrowRightSLine, RiTeamLine } from "@remixicon/react";
+import { RiArrowLeftSLine, RiArrowRightSLine, RiHistoryLine, RiTeamLine } from "@remixicon/react";
 import { addDays, addMonths, format, startOfDay, startOfWeek } from "date-fns";
 import { Button } from "@/components/base/buttons/button";
 import { SegmentedControl, SegmentedControlItem } from "@/components/base/segmented-control/segmented-control";
@@ -19,6 +19,7 @@ import { AgendaList } from "./AgendaList";
 import { DayTimeline } from "./DayTimeline";
 import { carLanes, usePersonLanes, type By } from "./lanes";
 import { MonthGrid, monthRange } from "./MonthGrid";
+import { PastList } from "./PastList";
 import { useScheduleParams, type View } from "./useScheduleParams";
 import { useSwipe } from "./useSwipe";
 import { WeekGrid } from "./WeekGrid";
@@ -55,7 +56,7 @@ export function SchedulePage() {
   const { t } = useTranslation();
   const me = useMe();
   const { data: profiles = [] } = useProfiles();
-  const { view, anchor, person, by, update } = useScheduleParams();
+  const { view, anchor, person, by, past, update } = useScheduleParams();
   const { open } = useSheet();
   const grid = view !== "list";
   const canArrange = view === "day" || view === "week";
@@ -96,7 +97,16 @@ export function SchedulePage() {
               </ChoiceChip>
               <span aria-hidden className="h-6 w-px shrink-0 bg-separator-border" />
             </>
-          ) : null}
+          ) : grid ? null : (
+            // List: the same row starts with "Past", which swaps upcoming bookings for finished ones.
+            <>
+              <ChoiceChip active={past} onClick={() => update({ past: !past })}>
+                <RiHistoryLine className="size-4" aria-hidden />
+                {t("schedule.past")}
+              </ChoiceChip>
+              <span aria-hidden className="h-6 w-px shrink-0 bg-separator-border" />
+            </>
+          )}
           <ChoiceChip active={person === null} onClick={() => update({ person: null })}>
             {t("schedule.everyone")}
           </ChoiceChip>
@@ -119,6 +129,8 @@ export function SchedulePage() {
             onStep={(dir) => update({ anchor: stepFrom(view, anchor, dir) })}
             onPickDay={(day) => open({ kind: "day", day: format(day, "yyyy-MM-dd") })}
           />
+        ) : past ? (
+          <PastList person={person} />
         ) : (
           <AgendaList person={person} />
         )}

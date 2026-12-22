@@ -149,6 +149,9 @@
     "listHint": "ימים שלא מופיעים כאן פנויים: אין בהם הזמנות, כל הרכבים זמינים.",
     "nothingAhead": "אין הזמנות ב-{{count}} הימים הקרובים.",
     "showMore": "להציג עוד, עד {{date}}",
+    "past": "הזמנות שעברו",
+    "nothingPast": "לא היו הזמנות ב-{{count}} הימים האחרונים.",
+    "showEarlier": "להציג עוד, החל מ{{date}}",
     "bookingsCount_one": "הזמנה אחת",
     "bookingsCount_other": "{{count}} הזמנות"
   },

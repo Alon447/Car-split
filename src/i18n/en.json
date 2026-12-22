@@ -149,6 +149,9 @@
     "listHint": "Days that aren't listed have nothing booked, so every car is free.",
     "nothingAhead": "Nothing booked in the next {{count}} days.",
     "showMore": "Show more, until {{date}}",
+    "past": "Past",
+    "nothingPast": "Nothing booked in the last {{count}} days.",
+    "showEarlier": "Show earlier, from {{date}}",
     "bookingsCount_one": "1 booking",
     "bookingsCount_other": "{{count}} bookings"
   },

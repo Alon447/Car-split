@@ -53,6 +53,28 @@ export function useUpcomingBookings(today: Date, until: Date) {
   });
 }
 
+/**
+ * The group's bookings that overlap [from, until) (Schedule → List → Past), newest first.
+ * Repeating days included: in the past each one is something that happened.
+ */
+export function usePastBookings(from: Date, until: Date) {
+  const groupId = useGroupId();
+  return useQuery({
+    queryKey: [...queryKeys.bookings, groupId, "past", from.toISOString(), until.toISOString()],
+    queryFn: async () =>
+      unwrap(
+        await supabase
+          .from("bookings")
+          .select("*")
+          .eq("group_id", groupId)
+          .lt("start_at", until.toISOString())
+          .gt("end_at", from.toISOString())
+          .order("start_at", { ascending: false }),
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useBooking(id: string | undefined) {
   return useQuery({
     queryKey: [...queryKeys.bookings, "one", id],
