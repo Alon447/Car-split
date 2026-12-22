@@ -3,8 +3,11 @@ import { useTranslation } from "react-i18next";
 import { RiAddLine } from "@remixicon/react";
 import { Button } from "@/components/base/buttons/button";
 import { Card } from "@/components/app/Section";
+import { loadChunk } from "@/lib/staleChunks";
 
-const CarDialog = lazy(() => import("@/features/cars/CarDialog").then((m) => ({ default: m.CarDialog })));
+const CarDialog = lazy(() =>
+  loadChunk(() => import("@/features/cars/CarDialog")).then((m) => ({ default: m.CarDialog })),
+);
 
 /** A new group: admins add the first car right here; members are told who can. */
 export function NoCars({ isAdmin }: { isAdmin: boolean }) {

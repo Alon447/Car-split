@@ -76,9 +76,18 @@ of the app that was already open, or cached by the PWA service worker, still ask
    fires when a lazy import fails, and reloads the page once so it picks up the new version.
    A 10-second guard in `sessionStorage` prevents a reload loop when the cause is something else
    (offline, a real bug).
+3. Every lazy `import()` is wrapped in `loadChunk(() => import(...))` (routes in `router.tsx`, the
+   booking sheets, `WelcomePage`, `CarDialog`, toasts). While the reload is on its way the import
+   stays pending (the spinner or nothing shows) instead of throwing into the error screen.
+4. The root route has `errorElement: <AppError />`: anything that still fails (offline, a file
+   missing for good, a crash) shows a translated "This screen didn't load" + **Reload**, never React
+   Router's developer page. `AppError` is not lazy on purpose.
+5. The booking form and booking details load 3 s after the app starts (`BookingSheets.tsx`), so
+   a release that happens later can't break the main action of an open app.
 
-**Don't:** change the rewrite back to `"/(.*)"`, add another catch-all rewrite, or remove the
-`vite:preloadError` listener. Any new folder of built files must be excluded from the rewrite too.
+**Don't:** change the rewrite back to `"/(.*)"`, add another catch-all rewrite, remove the
+`vite:preloadError` listener, add a lazy `import()` without `loadChunk`, or make `AppError` lazy.
+Any new folder of built files must be excluded from the rewrite too.
 
 **Check after a release:** open `https://<site>/assets/does-not-exist.js`; it must be a 404, not the
 app's HTML.
@@ -96,6 +105,14 @@ took over and deleted the old cached files, the old app hit a 404 and had nothin
 Phones need to load a fixed version once (fully close and reopen the app); from then on releases
 recover by themselves. To tell which version a phone runs, compare the file name in the error with
 the `SchedulePage-*.js` name in the live `index-*.js`: different hash = an old copy.
+
+**Third report (Dec 22, "Unexpected Application Error! Importing a module script failed." on tapping
+New booking).** That's Safari's wording for a lazy file that didn't load. The reload from part 2 did
+run, but only *after* Vite had already thrown the error, so React Router drew its error page first.
+On a phone, the reload takes long enough for people to see that page (and report it). If the
+reload is blocked by the 10-second guard, the page stays. The old check only looked at the page
+4 seconds later and missed this. It now also fails if the error page appears even for a moment.
+Parts 3–5 above are the fix.
 
 Sources: [Vite: load error handling](https://vite.dev/guide/build#load-error-handling),
 [Vercel rewrites](https://vercel.com/docs/project-configuration/vercel-json#rewrites),

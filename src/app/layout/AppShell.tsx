@@ -10,12 +10,15 @@ import { useMyGroups } from "@/features/groups/queries";
 import { useCurrentUser } from "@/features/people/CurrentUser";
 import { useLang } from "@/i18n/useLang";
 import { syncPush } from "@/lib/push";
+import { loadChunk } from "@/lib/staleChunks";
 import { useRealtimeSync } from "@/lib/realtime";
 import { BottomTabs } from "./BottomTabs";
 import { FullScreenSpinner } from "./FullScreenSpinner";
 import { SideNav } from "./SideNav";
 
-const WelcomePage = lazy(() => import("@/features/groups/WelcomePage").then((m) => ({ default: m.WelcomePage })));
+const WelcomePage = lazy(() =>
+  loadChunk(() => import("@/features/groups/WelcomePage")).then((m) => ({ default: m.WelcomePage })),
+);
 
 /** Route guard: signed out → /login; in no group yet → welcome (create or join); else the app. */
 export function AppShell() {
