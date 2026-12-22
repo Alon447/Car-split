@@ -7,16 +7,17 @@ import { CarAvatar } from "@/components/app/CarAvatar";
 import { Card } from "@/components/app/Section";
 import { UserAvatar } from "@/components/app/UserAvatar";
 import { useLang } from "@/i18n/useLang";
-import type { Booking, Car, Profile, Series } from "@/lib/supabase";
+import type { Car, Profile, Series } from "@/lib/supabase";
 import { ceilToStep, formatDay, formatShortDate, HOUR } from "@/lib/time";
 import { useNow } from "@/lib/useNow";
-import { endOf, startOf } from "@/features/bookings/availability";
+import { endOf } from "@/features/bookings/availability";
 import { useSeriesList, useUpcomingBookings } from "@/features/bookings/queries";
 import { useSeriesSummary } from "@/features/bookings/SeriesSummary";
 import { useSheet } from "@/features/bookings/sheets";
 import { useCars } from "@/features/cars/queries";
 import { useMe } from "@/features/groups/CurrentGroup";
 import { useProfileMap } from "@/features/people/queries";
+import { groupByDay } from "./agendaDays";
 import { AgendaRow } from "./AgendaRow";
 
 const PAGE_DAYS = 30;
@@ -105,24 +106,6 @@ export function AgendaList({ person }: { person: string | null }) {
       </Button>
     </div>
   );
-}
-
-/**
- * Each booking is listed under every day it covers, from today until the end of the loaded
- * range, so a Sunday–Thursday booking shows on all five days. A booking that ends exactly
- * at midnight doesn't appear on the next day.
- */
-function groupByDay(bookings: Booking[], today: Date, until: Date): [Date, Booking[]][] {
-  const map = new Map<number, Booking[]>();
-  for (const b of bookings) {
-    const end = endOf(b);
-    for (let day = startOfDay(startOf(b) < today ? today : startOf(b)); day < end && day < until; day = addDays(day, 1)) {
-      map.set(day.getTime(), [...(map.get(day.getTime()) ?? []), b]);
-    }
-  }
-  return [...map.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([d, items]) => [new Date(d), items.sort((x, y) => startOf(x).getTime() - startOf(y).getTime())]);
 }
 
 function SeriesLine({ series, car, person, meId }: { series: Series; car?: Car; person?: Profile; meId: string }) {
